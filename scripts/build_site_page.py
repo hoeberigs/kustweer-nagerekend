@@ -42,7 +42,7 @@ head_rest = head_rest.replace("</style>", extra_css, 1)
 
 body = body.replace(
     '<div class="kicker">Kustweer, nagerekend · 30 jaar KNMI-uurmetingen</div>',
-    '<div class="kicker">Kustweer, nagerekend · 30 jaar KNMI-uurmetingen</div>\n    <div class="byline"><a href="/">Linda Hoeberigs</a> · 29 november 2026</div>', 1)
+    '<div class="kicker">Kustweer, nagerekend · 30 jaar KNMI-uurmetingen</div>\n    <div class="byline"><a href="/">Linda Hoeberigs</a> · 29 november 2026 · <a href="https://github.com/hoeberigs/kustweer-nagerekend">code op GitHub</a></div>', 1)
 
 film = """<section class="chapter film" id="film">
   <div class="label">In 45 seconden</div>
@@ -59,7 +59,7 @@ body = re.sub(r'<summary>Bronnen</summary>\s*<div>\s*<p>.*?</p>',
               '<summary>Bronnen</summary>\n    <div>\n      <p>KNMI-uurgegevens (open data, licentie CC BY 4.0) van 11 stations, opgehaald 27 november 2026. Stationswijzigingen uit de KNMI-rapporten WR-26-01, TR-26-04 en TR-394 en het KNMI-logboek wijzigingen uur- en daggegevens. Bewerking en analyse: Linda Hoeberigs.</p>',
               body, count=1, flags=re.S)
 body = re.sub(r'<footer>.*?</footer>',
-              '<footer><div class="inner back">Eigen analyse op openbare KNMI-data, november 2026. <a href="/">Terug naar lindahoeberigs.com</a></div></footer>',
+              '<footer><div class="inner back">Eigen analyse op openbare KNMI-data, november 2026. Code en resultaten: <a href="https://github.com/hoeberigs/kustweer-nagerekend">github.com/hoeberigs/kustweer-nagerekend</a>. <a href="/">Terug naar lindahoeberigs.com</a></div></footer>',
               body, count=1, flags=re.S)
 body = body.replace("__DATA__", data)
 
