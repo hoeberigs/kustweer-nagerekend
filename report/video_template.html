@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1350" />
+<title>Kustweer nagerekend</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+@font-face { font-family: "New York"; font-style: normal; font-weight: 400 900; src: url("fonts/NewYork.ttf") format("truetype"); }
+@font-face { font-family: "New York"; font-style: italic; font-weight: 400 900; src: url("fonts/NewYorkItalic.ttf") format("truetype"); }
+@font-face { font-family: "Geist Mono"; font-style: normal; font-weight: 400 500; src: url("fonts/geist-mono-latin.woff2") format("woff2"); }
+body { margin: 0; background: #e4eaeb; }
+#root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #e4eaeb; color: #11232b; font-family: "New York", Georgia, serif; }
+.clip { position: absolute; inset: 0; }
+.mono { font-family: "Geist Mono", monospace; letter-spacing: 0.06em; }
+#glow { position: absolute; width: 1100px; height: 1100px; left: 380px; top: -420px; border-radius: 50%; background: radial-gradient(closest-side, rgba(226, 178, 64, 0.30), rgba(226, 178, 64, 0) 70%); }
+#grain { position: absolute; inset: -20px; opacity: 0.22; }
+.topbar { position: absolute; left: 96px; right: 96px; top: 56px; display: flex; justify-content: space-between; font-size: 28px; color: #4a5d64; text-transform: uppercase; }
+.rule { position: absolute; left: 96px; right: 96px; height: 3px; background: #11232b; }
+.head { position: absolute; left: 96px; right: 96px; top: 150px; display: flex; flex-direction: column; gap: 20px; }
+.head h2 { margin: 0; font-size: 72px; font-weight: 700; line-height: 1.04; letter-spacing: -0.015em; }
+.head h2 em { font-style: italic; font-weight: 500; }
+.head p { margin: 0; font-size: 34px; line-height: 1.32; color: #3d5057; max-width: 860px; }
+#panel { position: absolute; left: 96px; top: 500px; width: 888px; height: 800px; }
+.station { position: absolute; left: 0; width: 888px; display: flex; justify-content: space-between; align-items: baseline; }
+.station .name { font-size: 38px; font-weight: 700; }
+.station .name span { font-family: "Geist Mono", monospace; font-weight: 400; font-size: 28px; color: #4a5d64; letter-spacing: 0.04em; margin-left: 14px; }
+.vals { position: relative; width: 300px; height: 48px; }
+.vals div { position: absolute; right: 0; bottom: 0; font-family: "Geist Mono", monospace; font-size: 42px; font-weight: 500; white-space: nowrap; }
+.tap { position: absolute; left: 0; width: 888px; height: 252px; background: #f2f5f5; outline: 3px solid #11232b; }
+.tap canvas { position: absolute; inset: 0; width: 888px; height: 252px; }
+.ctitle { position: absolute; left: 0; top: 0; width: 888px; display: flex; justify-content: space-between; align-items: center; }
+.ctitle b { font-size: 36px; font-weight: 700; }
+.scale { display: flex; align-items: center; gap: 12px; font-family: "Geist Mono", monospace; font-size: 28px; color: #4a5d64; }
+.scale i { display: block; width: 150px; height: 20px; outline: 2px solid #11232b; }
+.hours { position: absolute; left: -70px; width: 58px; height: 252px; font-family: "Geist Mono", monospace; font-size: 28px; color: #4a5d64; text-align: right; }
+.hours span { position: absolute; right: 0; }
+.note { position: absolute; left: 0; top: 760px; font-size: 30px; color: #3d5057; }
+.note i { display: inline-block; width: 26px; height: 20px; background: #c3cbce; outline: 2px solid #11232b; margin-right: 10px; vertical-align: -2px; }
+.months { position: absolute; left: 0; width: 888px; top: 650px; height: 36px; font-size: 28px; color: #4a5d64; }
+.months span { position: absolute; top: 0; }
+.legend { position: absolute; left: 0; top: 694px; width: 888px; height: 40px; }
+.legend div { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 16px; font-size: 30px; }
+.legend i { display: block; width: 60px; height: 22px; }
+.playhead { position: absolute; top: -8px; width: 4px; height: 268px; background: #11232b; }
+.end { position: absolute; left: 96px; right: 96px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; gap: 40px; }
+.end h1 { margin: 0; font-size: 132px; font-weight: 800; line-height: 0.98; letter-spacing: -0.02em; }
+.end p { margin: 0; font-size: 46px; line-height: 1.3; color: #2c3f46; max-width: 860px; }
+.end .src { font-size: 28px; color: #4a5d64; line-height: 1.5; max-width: 880px; }
+.end .bar { width: 888px; height: 3px; background: #11232b; }
+.c-use { color: #1d6b55; } .c-sun { color: #a8740a; } .c-wet { color: #2b679a; } .c-wind { color: #b83a26; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1350" data-duration="45">
+
+  <div id="bg" class="clip" data-start="0" data-duration="45" data-track-index="0">
+    <div id="glow"></div>
+    <canvas id="grain" width="560" height="700" data-layout-ignore></canvas>
+    <div class="topbar mono"><span>KNMI · uurgegevens 1996-2025</span><span>Kustweer</span></div>
+    <div class="rule" id="toprule" style="top:108px"></div>
+  </div>
+
+  <div id="panelclip" class="clip" data-start="0" data-duration="40.5" data-track-index="1">
+    <div id="panel">
+      <div class="ctitle" id="t-use"><b class="c-use">Kans op een bruikbaar buitenuur</b><span class="scale">0%<i style="background:linear-gradient(90deg,#f2f5f5,#3f9a7c,#0c3f31)"></i>100%</span></div>
+      <div class="ctitle" id="t-sun"><b class="c-sun">Kans op zon in dat uur</b><span class="scale">0%<i style="background:linear-gradient(90deg,#f2f5f5,#e8b02a,#7a4f00)"></i>70%</span></div>
+      <div class="ctitle" id="t-wet"><b class="c-wet">Kans op neerslag in dat uur</b><span class="scale">0%<i style="background:linear-gradient(90deg,#f2f5f5,#4a8ac0,#123a63)"></i>25%</span></div>
+      <div class="ctitle" id="t-wind"><b class="c-wind">Kans op windkracht 5 of meer</b><span class="scale">0%<i style="background:linear-gradient(90deg,#f2f5f5,#e0604a,#6e1408)"></i>60%</span></div>
+      <div class="station" style="top:64px"><div class="name">Hoek van Holland<span>aan zee</span></div>
+        <div class="vals"><div id="v1-use" class="c-use">1.782 uur/jaar</div><div id="v1-sun" class="c-sun">1.910 zonuren</div><div id="v1-wet" class="c-wet">10,6% nat</div><div id="v1-wind" class="c-wind">42% Bft 5+</div></div></div>
+      <div class="hours" style="top:120px"><span style="top:-4px">5u</span><span style="top:96px">12u</span><span style="top:218px">22u</span></div>
+      <div class="tap" id="tap1" style="top:120px"><canvas id="c1-use" width="888" height="252"></canvas><canvas id="c1-sun" width="888" height="252"></canvas><canvas id="c1-wet" width="888" height="252"></canvas><canvas id="c1-wind" width="888" height="252"></canvas></div>
+      <div class="playhead" id="ph1" style="top:112px;left:0"></div>
+      <div class="station" style="top:396px"><div class="name">De Bilt<span>landinwaarts</span></div>
+        <div class="vals"><div id="v2-use" class="c-use">2.834 uur/jaar</div><div id="v2-sun" class="c-sun">1.769 zonuren</div><div id="v2-wet" class="c-wet">11,4% nat</div><div id="v2-wind" class="c-wind">3% Bft 5+</div></div></div>
+      <div class="hours" style="top:452px"><span style="top:-4px">5u</span><span style="top:96px">12u</span><span style="top:218px">22u</span></div>
+      <div class="tap" id="tap2" style="top:452px"><canvas id="c2-use" width="888" height="252"></canvas><canvas id="c2-sun" width="888" height="252"></canvas><canvas id="c2-wet" width="888" height="252"></canvas><canvas id="c2-wind" width="888" height="252"></canvas></div>
+      <div class="playhead" id="ph2" style="top:444px;left:0"></div>
+      <div class="months mono" id="months" style="top:716px"></div>
+      <div class="note" id="note"><i></i>grijs = nacht · kans gemiddeld over 1996-2025</div>
+    </div>
+  </div>
+
+  <div id="h1" class="clip" data-start="0" data-duration="7" data-track-index="2">
+    <div class="head"><h2 id="h1-t">Een jaar aan zee, <em>uur voor uur.</em></h2><p id="h1-p">Elk vakje is één uur, gemiddeld over dertig jaar. Van links naar rechts het jaar, van boven naar onder de dag.</p></div>
+  </div>
+  <div id="h2" class="clip" data-start="7" data-duration="6.5" data-track-index="2">
+    <div class="head"><h2 id="h2-t"><span class="c-use">Groen</span> is een uur om lekker buiten te zijn.</h2><p id="h2-p">Licht, droog, niet te koud of te warm, en weinig wind.</p></div>
+  </div>
+  <div id="h3" class="clip" data-start="13.5" data-duration="6" data-track-index="2">
+    <div class="head"><h2 id="h3-t"><span class="c-sun">Zon.</span> Aan zee juist meer.</h2><p id="h3-p">De zee warmt traag op, dus boven de kust ontstaan minder wolken.</p></div>
+  </div>
+  <div id="h4" class="clip" data-start="19.5" data-duration="6" data-track-index="2">
+    <div class="head"><h2 id="h4-t"><span class="c-wet">Regen.</span> Overal ongeveer even vaak.</h2><p id="h4-p">Overdag is zo'n één op de negen uur nat, aan zee en landinwaarts.</p></div>
+  </div>
+  <div id="h5" class="clip" data-start="25.5" data-duration="7.5" data-track-index="2">
+    <div class="head"><h2 id="h5-t"><span class="c-wind">Wind.</span> Hier zit het verschil.</h2><p id="h5-p">Aan zee staat vier op de tien lichte uren windkracht 5 of meer. In De Bilt drie op de honderd.</p></div>
+  </div>
+  <div id="h6" class="clip" data-start="33" data-duration="7.5" data-track-index="2">
+    <div class="head"><h2 id="h6-t">Dat geldt voor de hele kust, <em>al dertig jaar.</em></h2><p id="h6-p">Den Haag ligt op de overgang. Elf kilometer landinwaarts is de meeste wind al weg, de extra zon grotendeels niet.</p></div>
+  </div>
+  <div id="h7" class="clip" data-start="40.5" data-duration="4.5" data-track-index="2">
+    <div class="end">
+      <h1 id="e-t">Kustweer, <em style="font-weight:500">nagerekend.</em></h1>
+      <p id="e-p">Meer zon. Even veel regen. Veel meer wind.</p>
+      <div class="bar" id="e-bar"></div>
+      <div class="src mono" id="e-src">Bron: KNMI-uurgegevens 1996-2025, drie kust- en zes binnenlandstations.</div>
+    </div>
+  </div>
+
+  <audio id="bed" src="audio/bed.wav" data-start="0" data-duration="45" data-track-index="10" data-volume="1"></audio>
+</div>
+<script>
+(function () {
+  var T = __TAPESTRY__;
+  var W = 888, H = 252, ND = 365, H0 = 5, H1 = 22, NR = H1 - H0 + 1;
+  var BASE = [242, 245, 245], NIGHT = [195, 203, 206];
+  var RAMP = { use: [[63, 154, 124], [12, 63, 49]], sun: [[232, 176, 42], [122, 79, 0]], wet: [[74, 138, 192], [18, 58, 99]], wind: [[224, 96, 74], [110, 20, 8]] };
+  var MAX = { use: 1.0, sun: 0.7, wet: 0.25, wind: 0.6 };
+  var KEY = { use: "usable", sun: "sun", wet: "wet", wind: "wind" };
+  function val(s, i) { return parseInt(s.charAt(i), 36) / 35; }
+  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function ramp(layer, t) { var m = RAMP[layer]; return t < 0.6 ? mix(BASE, m[0], t / 0.6) : mix(m[0], m[1], (t - 0.6) / 0.4); }
+  function draw(id, st, layer) {
+    var c = document.getElementById(id).getContext("2d"), s = T[st][KEY[layer]], dl = T[st].day;
+    for (var r = 0; r < NR; r++) {
+      var h = H0 + r;
+      for (var d = 0; d < ND; d++) {
+        var i = h * ND + d, t = Math.min(1, val(s, i) / MAX[layer]), day = val(dl, i);
+        var col = mix(NIGHT, ramp(layer, t), Math.min(1, day * 1.4));
+        c.fillStyle = "rgb(" + Math.round(col[0]) + "," + Math.round(col[1]) + "," + Math.round(col[2]) + ")";
+        var x0 = Math.floor(d * W / ND), x1 = Math.floor((d + 1) * W / ND), y0 = Math.floor(r * H / NR), y1 = Math.floor((r + 1) * H / NR);
+        c.fillRect(x0, y0, x1 - x0, y1 - y0);
+      }
+    }
+  }
+  ["use", "sun", "wet", "wind"].forEach(function (l) { draw("c1-" + l, "hvh", l); draw("c2-" + l, "bilt", l); });
+  var mon = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"], starts = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+  var mb = document.getElementById("months");
+  starts.forEach(function (s, i) { var e = document.createElement("span"); e.textContent = mon[i]; e.style.left = Math.round((s + 3) * W / ND) + "px"; mb.appendChild(e); });
+  var g = document.getElementById("grain").getContext("2d"), seed = 1337;
+  function rnd() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+  for (var y = 0; y < 700; y += 2) for (var x = 0; x < 560; x += 2) { var a = rnd(); if (a > 0.72) { g.fillStyle = a > 0.9 ? "rgba(17,35,43,0.55)" : "rgba(255,255,255,0.7)"; g.fillRect(x, y, 1.4, 1.4); } }
+
+  var tl = gsap.timeline({ paused: true });
+  var E = "power3.out", E2 = "expo.out", E3 = "sine.inOut";
+  tl.fromTo("#glow", { x: -60, y: 0, scale: 0.95 }, { x: 120, y: 60, scale: 1.08, duration: 45, ease: "none" }, 0);
+  tl.fromTo("#grain", { x: 0, y: 0 }, { x: -14, y: 10, duration: 0.5, ease: "steps(3)", repeat: 89, yoyo: true }, 0);
+  tl.fromTo("#toprule", { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: E2, transformOrigin: "left center" }, 0);
+
+  var layers = ["use", "sun", "wet", "wind"];
+  layers.slice(1).forEach(function (l) { tl.set(["#c1-" + l, "#c2-" + l, "#v1-" + l, "#v2-" + l, "#t-" + l], { opacity: 0 }, 0); });
+  tl.fromTo(["#t-use", ".hours", "#note"], { opacity: 0 }, { opacity: 1, duration: 0.6, stagger: 0.2 }, 0.3);
+  tl.fromTo(["#tap1", "#tap2"], { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 4.2, ease: "none", stagger: 0.6 }, 0.6);
+  tl.fromTo(["#ph1", "#ph2"], { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.6 }, 0.4);
+  tl.fromTo("#ph1", { x: 0 }, { x: W, duration: 4.2, ease: "none" }, 0.6);
+  tl.fromTo("#ph2", { x: 0 }, { x: W, duration: 4.2, ease: "none" }, 1.2);
+  tl.to(["#ph1", "#ph2"], { opacity: 0, duration: 0.3 }, 5.5);
+  tl.fromTo(".station", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.6, ease: E, stagger: 0.5 }, 0.4);
+  tl.fromTo("#months", { opacity: 0 }, { opacity: 1, duration: 0.8 }, 2.2);
+
+  function swap(from, to, t) {
+    tl.fromTo(["#c1-" + to, "#c2-" + to], { opacity: 0 }, { opacity: 1, duration: 0.9, ease: E3, immediateRender: false }, t);
+    tl.to(["#c1-" + from, "#c2-" + from], { opacity: 0, duration: 0.9, ease: E3 }, t + 0.1);
+    tl.to(["#v1-" + from, "#v2-" + from, "#t-" + from], { opacity: 0, y: -12, duration: 0.35, ease: "power2.in" }, t);
+    tl.fromTo("#t-" + to, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: E, immediateRender: false }, t + 0.35);
+    tl.fromTo(["#v1-" + to, "#v2-" + to], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, ease: E, immediateRender: false }, t + 0.35);
+  }
+  swap("use", "sun", 13.6);
+  swap("sun", "wet", 19.6);
+  swap("wet", "wind", 25.6);
+  swap("wind", "use", 33.1);
+  tl.fromTo("#tap1", { x: 0 }, { x: 5, duration: 0.09, ease: E3, repeat: 21, yoyo: true }, 27.2);
+  tl.to("#panel", { opacity: 0, y: -20, duration: 0.5, ease: "power2.in" }, 40.0);
+
+  function head(n, t, d) {
+    if (t > 0) tl.fromTo("#h" + n + "-t", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.6, ease: E }, t + 0.1);
+    tl.fromTo("#h" + n + "-p", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.5, ease: E2 }, t + 0.35);
+    tl.to(["#h" + n + "-t", "#h" + n + "-p"], { opacity: 0, duration: 0.3, ease: "power1.in" }, t + d - 0.35);
+  }
+  head(1, 0, 7); head(2, 7, 6.5); head(3, 13.5, 6); head(4, 19.5, 6); head(5, 25.5, 7.5); head(6, 33, 7.5);
+  tl.fromTo("#e-t", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.7, ease: E }, 40.6);
+  tl.fromTo("#e-p", { opacity: 0 }, { opacity: 1, duration: 0.6, ease: E3 }, 41.1);
+  tl.fromTo("#e-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: E2, transformOrigin: "left center" }, 41.4);
+  tl.fromTo("#e-src", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.5, ease: E }, 41.1);
+  window.__timelines["main"] = tl;
+})();
+</script>
+</body>
+</html>

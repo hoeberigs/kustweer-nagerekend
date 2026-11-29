@@ -1,0 +1,491 @@
+<title>Kustweer nagerekend</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: North Sea hero whose picture is the finding (100 daylight hours, windy ones lit), then short chapters of one finding and one chart; method folds away at the end */
+:root {
+  --bg: #eef2f3;
+  --surface: #fbfcfc;
+  --ink: #0e1e26;
+  --muted: #55666d;
+  --line: #d4dde0;
+  --sea: #0d6382;
+  --dune: #94762a;
+  --other: #a9b4b8;
+  --gust: #d8553f;
+  --good: #2c7a4b;
+  --bad: #b23b2e;
+  --mid: #a8661c;
+  --hero-bg: #0b3a4e;
+  --hero-fg: #eef6f8;
+  --hero-muted: #9fc0cc;
+  --hero-dot: #2b5c70;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --text: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1519; --surface: #132027; --ink: #e4ecee; --muted: #94a5ab; --line: #263740;
+    --sea: #5ab4d6; --dune: #d4b864; --other: #5d6c72; --gust: #f07a63; --good: #6cc48b; --bad: #ef7d70; --mid: #e3a65b;
+    --hero-bg: #082a39; --hero-fg: #e8f3f6; --hero-muted: #8fb3c1; --hero-dot: #1d4a5c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1519; --surface: #132027; --ink: #e4ecee; --muted: #94a5ab; --line: #263740;
+  --sea: #5ab4d6; --dune: #d4b864; --other: #5d6c72; --gust: #f07a63; --good: #6cc48b; --bad: #ef7d70; --mid: #e3a65b;
+  --hero-bg: #082a39; --hero-fg: #e8f3f6; --hero-muted: #8fb3c1; --hero-dot: #1d4a5c;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--text); font-size: 18px; line-height: 1.6; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.1; }
+p { margin: 0; }
+.inner { max-width: 880px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.88em; }
+
+.hero { background: var(--hero-bg); color: var(--hero-fg); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem); padding-bottom: 3.2rem; }
+.hero .inner { display: grid; gap: 1.5rem; }
+.kicker { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hero-muted); }
+.hero h1 { font-size: clamp(2rem, 5.2vw, 3.5rem); font-weight: 800; letter-spacing: -0.02em; max-width: 19ch; }
+.hero h1 em { font-style: normal; color: var(--gust); }
+.hero .lede { font-size: 1.18rem; max-width: 56ch; }
+.grids { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: clamp(1.2rem, 5vw, 3.5rem); margin-top: 0.8rem; }
+.grid { display: grid; gap: 0.6rem; align-content: start; }
+.grid svg { width: 100%; height: auto; display: block; }
+.grid .big { font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1; color: var(--gust); }
+.grid .who { font-family: var(--display); font-weight: 600; font-size: 1rem; line-height: 1.25; }
+.grid .who span { display: block; color: var(--hero-muted); font-weight: 400; font-size: 0.85rem; }
+.gridnote { color: var(--hero-muted); font-size: 0.92rem; max-width: 60ch; }
+.verdict { font-family: var(--display); font-size: 1.05rem; display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; border-top: 1px solid color-mix(in srgb, var(--hero-fg) 20%, transparent); padding-top: 1rem; }
+.verdict b { font-weight: 600; }
+.verdict .w { color: #86dba6; } .verdict .e { color: #f2c47b; } .verdict .l { color: var(--gust); }
+
+main { padding-block: 3.5rem 4rem; }
+main > .inner { display: grid; gap: 4.5rem; }
+.chapter { display: grid; gap: 1.2rem; }
+.chapter .label { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.chapter h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -0.015em; max-width: 22ch; }
+.chapter > p { max-width: 62ch; }
+.pull { font-family: var(--display); font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 600; line-height: 1.3; max-width: 34ch; border-left: 4px solid var(--sea); padding-left: 1rem; }
+.pull .num { font-size: 0.95em; }
+
+figure { margin: 0; display: grid; gap: 0.6rem; min-width: 0; }
+.ftitle { font-family: var(--display); font-weight: 600; font-size: 1.1rem; line-height: 1.3; margin-bottom: -0.2rem; }
+figcaption { font-size: 0.88rem; color: var(--muted); max-width: 70ch; font-style: italic; }
+.chart { background: var(--surface); border: 1px solid var(--line); padding: 1rem; overflow-x: auto; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; min-width: 520px; }
+.chart svg text { fill: var(--ink); font-family: var(--display); font-size: 13px; }
+.chart svg text.m { fill: var(--muted); }
+.chart svg text.mono { font-family: var(--mono); font-size: 11.5px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); background: var(--surface); }
+.seg button { font-family: var(--display); font-size: 0.9rem; padding: 0.4rem 0.9rem; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button:focus-visible, summary:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+.key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-family: var(--display); font-size: 0.88rem; color: var(--muted); }
+.key i { display: inline-block; width: 11px; height: 11px; margin-right: 0.35rem; vertical-align: -1px; }
+
+.timetable { border-top: 2px solid var(--ink); }
+.slot { display: grid; grid-template-columns: minmax(7.5rem, 10rem) minmax(8rem, 11rem) 1fr; gap: 0.3rem 1.2rem; padding: 0.95rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.slot .mo { font-family: var(--display); font-weight: 600; }
+.slot .tm { font-family: var(--mono); font-size: 0.95rem; color: var(--sea); font-variant-numeric: tabular-nums; }
+.slot p { font-size: 0.95rem; color: var(--muted); }
+@media (max-width: 640px) { .slot { grid-template-columns: 1fr auto; } .slot p { grid-column: 1 / -1; } }
+
+.checks { border-top: 2px solid var(--ink); }
+.check { display: grid; grid-template-columns: 2rem 1fr; gap: 0.2rem 0.6rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+.check .mark { font-family: var(--display); font-weight: 800; font-size: 1.15rem; line-height: 1.4; }
+.check .mark.ok { color: var(--good); } .check .mark.no { color: var(--bad); } .check .mark.half { color: var(--mid); }
+.check b { font-family: var(--display); font-weight: 600; }
+.check p { grid-column: 2; font-size: 0.95rem; color: var(--muted); max-width: 64ch; }
+
+details { border-top: 1px solid var(--line); padding-block: 0.3rem; }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 1.05rem; padding-block: 0.6rem; }
+details > div { display: grid; gap: 0.9rem; padding-block: 0.4rem 1.2rem; font-size: 0.95rem; }
+details ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; max-width: 70ch; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-family: var(--display); }
+th, td { text-align: left; padding: 0.45rem 0.65rem; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+td.r, th.r { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+tr.k td:first-child { color: var(--sea); font-weight: 600; }
+tr.l td:first-child { color: var(--dune); font-weight: 600; }
+footer { color: var(--muted); font-size: 0.85rem; padding-bottom: 3rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .dot.on { animation: gust 0.5s ease-out both; }
+  @keyframes gust { from { opacity: 0.25; } to { opacity: 1; } }
+}
+</style>
+
+<header class="hero">
+  <div class="inner">
+    <div class="kicker">Kustweer, nagerekend · 30 jaar KNMI-uurmetingen</div>
+    <h1>Aan zee schijnt de zon vaker en regent het niet meer. <em>Wel waait het anderhalf keer zo hard.</em></h1>
+    <p class="lede">Den Haag is de enige van de vier grote steden die aan zee ligt, en kustweer heeft een slechte naam: grijs, nat, guur. Ik heb de drie KNMI-stations aan de kust (Hoek van Holland, Vlissingen en De Kooy bij Den Helder) uur voor uur vergeleken met zes stations landinwaarts, over 30 jaar.</p>
+    <div class="grids" id="grids"></div>
+    <p class="gridnote">Elke stip is één uur daglicht. Rood: windkracht 5 of meer. Gemiddelde over 1996-2025.</p>
+    <div class="verdict"><span><b class="w">Zon</b> 155 uur per jaar meer</span><span><b class="e">Regen</b> niet vaker</span><span><b class="l">Wind</b> drie keer zo vaak windkracht 5</span></div>
+  </div>
+</header>
+
+<main>
+<div class="inner">
+
+<section class="chapter" id="zon">
+  <div class="label">1 · Grijs?</div>
+  <h2>Juist niet. De kust krijgt meer zon dan het binnenland.</h2>
+  <p>De zee warmt in voorjaar en zomer trager op dan het land, waardoor er boven de kust minder stapelwolken ontstaan. De drie kuststations staan bovenaan. Gemiddeld scheelt het <span class="num">155</span> zonuren en <span class="num">10</span> grijze dagen per jaar, en dat was in elk van de 30 jaren zo.</p>
+  <figure>
+    <div class="ftitle">Zonuren en grijze dagen per jaar, per KNMI-station</div>
+    <div class="chart" id="ch-sun"></div>
+    <figcaption>Zonuren en grijze dagen (minder dan een uur zon) per jaar, gemiddeld 2015-2025. Eén blokje is tien grijze dagen.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="regen">
+  <div class="label">2 · Nat?</div>
+  <h2>Niet natter dan landinwaarts.</h2>
+  <p>Overdag is aan zee gemiddeld <span class="num">10,5%</span> van de uren nat, landinwaarts <span class="num">11,1%</span>. Dat verschil is te klein om de kust droger te noemen, en 's nachts is het gelijk. Overal regent het 's nachts iets vaker dan overdag; aan zee is dat verschil net wat groter.</p>
+  <figure>
+    <div class="ftitle">Aandeel uren met neerslag: overdag tegen 's nachts</div>
+    <div class="chart" id="ch-rain"></div>
+    <figcaption>Aandeel uren met neerslag, overdag en 's nachts, gemiddeld 1996-2025. Gemeten als neerslagduur, zodat een regenmeter die bij harde wind minder opvangt het beeld niet vertekent.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="wind">
+  <div class="label">3 · Guur?</div>
+  <h2>Ja. Dit is het echte verschil.</h2>
+  <p>Overdag waait het aan zee gemiddeld <span class="num">6,4</span> meter per seconde, landinwaarts <span class="num">4,4</span>. Dat is het verschil tussen windkracht 4 en 3. Belangrijker: aan zee staat in een op de drie lichte uren windkracht 5 of meer, landinwaarts in een op de tien.</p>
+  <figure>
+    <div class="ftitle">Gemiddelde windsnelheid overdag, per KNMI-station</div>
+    <div class="chart" id="ch-wind"></div>
+    <figcaption>Gemiddelde windsnelheid overdag op 10 meter hoogte, met de schaal van Beaufort. Voorschoten 2015-2025, de rest 1996-2025.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="uren">
+  <div class="label">4 · Optelsom</div>
+  <h2>Per saldo kun je aan zee minder uren lekker buiten zijn.</h2>
+  <p>Ik telde de uren die licht, droog en niet te koud of te warm zijn, met wind die je niet tegenhoudt. De strenge variant vraagt meer: helemaal droog (ook het uur erna), 8 tot 25 graden gevoelstemperatuur en hooguit windkracht 3, het weer voor een lange, rustige wandeling. De precieze regels staan onderaan.</p>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Soort uur">
+      <button type="button" id="d-std" aria-pressed="true" data-def="standaard">Ruim</button>
+      <button type="button" id="d-bug" aria-pressed="false" data-def="buggy">Streng</button>
+    </div>
+    <div class="key"><span><i style="background:var(--sea)"></i>aan zee</span><span><i style="background:var(--dune)"></i>Voorschoten, 11 km landinwaarts</span><span><i style="background:var(--other)"></i>landinwaarts</span></div>
+  </div>
+  <figure>
+    <div class="ftitle">Bruikbare buitenuren per jaar, per KNMI-station</div>
+    <div class="chart" id="ch-annual"></div>
+    <figcaption>Bruikbare uren per jaar, gemiddeld 2015-2025.</figcaption>
+  </figure>
+  <p class="pull">Aan zee ruim <span class="num">2.000</span> bruikbare uren per jaar, landinwaarts ruim <span class="num">2.600</span>. In alle 30 jaren deed elk kuststation het slechter dan elk station landinwaarts.</p>
+  <p>Het gat komt vrijwel helemaal van de wind: direct, en via de gevoelstemperatuur die bij wind lager uitvalt. Regen speelt nauwelijks mee. Wie wind niet erg vindt, ziet het verschil verdwijnen.</p>
+</section>
+
+<section class="chapter" id="denhaag">
+  <div class="label">5 · En Den Haag?</div>
+  <h2>Den Haag ligt precies op de overgang.</h2>
+  <p>Scheveningen, Kijkduin en de boulevard liggen in de kuststrook. Hoe ver het kustweer de stad in reikt, meet geen KNMI-station: Den Haag heeft er geen. Er is wel een aanwijzing. In Voorschoten, 11 kilometer landinwaarts, is de wind al bijna terug op het niveau van het binnenland, terwijl een groot deel van de extra zon blijft.</p>
+  <figure>
+    <div class="ftitle">Van zee naar binnenland: drie maatstaven naast elkaar</div>
+    <div class="chart" id="ch-gradient"></div>
+    <figcaption>Gemiddeld 2015-2025, de enige periode waarin Voorschoten meet. Aan zee: gemiddelde van drie stations; landinwaarts: gemiddelde van zes. Eén tussenstation is een aanwijzing, geen bewijs.</figcaption>
+  </figure>
+  <p>Voor wie in Den Haag woont, betekent dit waarschijnlijk: de zon van de kust krijg je grotendeels mee, de wind vooral als je naar zee gaat. Waait het op de boulevard, dan is het een paar kilometer landinwaarts vaak al een stuk rustiger.</p>
+</section>
+
+<section class="chapter" id="wanneer">
+  <div class="label">6 · Praktisch</div>
+  <h2>Wanneer ga je naar zee?</h2>
+  <div class="timetable">
+    <div class="slot"><span class="mo">mei tot september</span><span class="tm">hele dag</span><p>Het seizoen. Bij Hoek van Holland is er dan op ongeveer 6 van de 10 dagen een venster van twee uur dat aan de strenge eisen voldoet, in Voorschoten op 8 van de 10.</p></div>
+    <div class="slot"><span class="mo">zomer</span><span class="tm">06:00 tot 09:00<br>rond 21:00</span><p>Vroeg of laat. Midden op de dag daalt de kans aan zee, vermoedelijk door de zeewind en de warmte.</p></div>
+    <div class="slot"><span class="mo">maart, april</span><span class="tm">10:00 tot 14:00</span><p>Midden op de dag, want pas dan is het warm genoeg.</p></div>
+    <div class="slot"><span class="mo">oktober</span><span class="tm">17:00 tot 18:00</span><p>De late middag geeft de beste kans.</p></div>
+    <div class="slot"><span class="mo">november tot februari</span><span class="tm">11:00 tot 14:00</span><p>Bijna geen uur haalt de strenge eisen, vooral door de kou. Met warme kleding blijven rond het middaguur nog wat ruime buitenuren over.</p></div>
+  </div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Plek">
+      <button type="button" id="h-k" aria-pressed="true" data-hp="Den Haag">Aan zee</button>
+      <button type="button" id="h-l" aria-pressed="false" data-hp="Voorschoten">11 km landinwaarts</button>
+    </div>
+    <div class="seg" role="group" aria-label="Soort uur heatmap">
+      <button type="button" id="h-b" aria-pressed="true" data-hd="buggy">Streng</button>
+      <button type="button" id="h-s" aria-pressed="false" data-hd="standaard">Ruim</button>
+    </div>
+  </div>
+  <figure>
+    <div class="ftitle">Kans op een geschikt uur, per maand en klokuur</div>
+    <div class="chart" id="ch-heat"></div>
+    <figcaption>Kans (%) dat een uur geschikt is, per maand en klokuur. Hoe donkerder, hoe beter. Rechts: de kans op een venster van twee uur op een willekeurige dag. Aan zee is Hoek van Holland (1996-2025), landinwaarts is Voorschoten (2015-2025). De tijden hierboven gaan uit van aan zee, strenge variant.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="zeker">
+  <div class="label">7 · Hoe zeker is dit?</div>
+  <h2>Ik heb geprobeerd de conclusies onderuit te halen.</h2>
+  <p>Twee ideeën hielden geen stand. Wat overblijft, kwam elk jaar en bij elk kuststation terug.</p>
+  <div class="checks">
+    <div class="check"><div class="mark no">✕</div><b>"Den Haag heeft het slechtste weer van Nederland"</b><p>Mijn eerste versie gebruikte Hoek van Holland als Den Haag. Dat houdt geen stand: Voorschoten en Rotterdam Airport liggen even dichtbij en scoren veel beter. Daarom gaat dit stuk over de kust, niet over de stad.</p></div>
+    <div class="check"><div class="mark no">✕</div><b>"Aan zee is het droger"</b><p>Overdag is het aan zee 0,7 procentpunt minder vaak nat, maar 's nachts is het gelijk. Te klein om te claimen.</p></div>
+    <div class="check"><div class="mark ok">✓</div><b>Geldt het voor de hele kust, of voor één station?</b><p>Voor alle drie. In elk van de 30 jaren had elk kuststation minder bruikbare uren en meer wind dan elk station landinwaarts.</p></div>
+    <div class="check"><div class="mark ok">✓</div><b>Toeval tussen jaren</b><p>Het verschil in bruikbare uren ligt met 95% zekerheid tussen 557 en 611 uur per jaar; bij zon tussen 140 en 170 uur.</p></div>
+    <div class="check"><div class="mark half">~</div><b>Andere grenzen voor wind, regen en temperatuur</b><p>Bij 606 van de 720 combinaties heeft de kust minder bruikbare uren, en bij alle combinaties waarin wind meetelt. Laat je wind helemaal weg, dan is de kust even goed als het binnenland.</p></div>
+    <div class="check"><div class="mark ok">✓</div><b>Verplaatste meetmasten</b><p>Windmasten in Hoek van Holland, De Kooy, Rotterdam, Schiphol en Beek zijn in deze periode verplaatst. Het patroon is elk jaar hetzelfde, dus geen enkele verhuizing verklaart het.</p></div>
+    <div class="check"><div class="mark ok">✓</div><b>Klimaatverandering</b><p>Overal kwamen er in 2011-2025 buitenuren bij ten opzichte van 1996-2010. De kuststations bleven in beide periodes onderaan.</p></div>
+    <div class="check"><div class="mark ok">✓</div><b>Gaten in de data</b><p>Minder dan 0,1% van de uren ontbreekt. Op drie manieren behandeld: dezelfde uitkomst.</p></div>
+  </div>
+</section>
+
+<section class="chapter" id="lettertjes">
+  <div class="label">Kleine lettertjes</div>
+  <div>
+  <details>
+    <summary>Wat telt precies als bruikbaar uur?</summary>
+    <div>
+      <div class="tablewrap"><table>
+        <thead><tr><th></th><th>Ruim</th><th>Streng</th></tr></thead>
+        <tbody>
+          <tr><td>Licht</td><td>zon boven de horizon</td><td>idem</td></tr>
+          <tr><td>Neerslag</td><td>minder dan 0,05 mm, hooguit 6 minuten</td><td>helemaal droog, ook het uur erna</td></tr>
+          <tr><td>Gevoelstemperatuur</td><td>5 tot 28 °C</td><td>8 tot 25 °C</td></tr>
+          <tr><td>Wind (uurgemiddelde)</td><td>onder 8 m/s (tot en met Bft 4)</td><td>onder 5,5 m/s (tot en met Bft 3), stoten onder 12 m/s</td></tr>
+        </tbody>
+      </table></div>
+      <p>Gevoelstemperatuur volgens Steadman: luchttemperatuur gecorrigeerd voor wind en vocht. Uren met ontbrekende data worden binnen de maand naar rato opgeschaald.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Welke stations?</summary>
+    <div>
+      <p>Aan zee: Hoek van Holland (pier aan de Maasmond), Vlissingen en De Kooy (Den Helder). Landinwaarts: Rotterdam Airport, De Bilt, Schiphol, Eindhoven, Maastricht-Beek en Eelde. Tussenstation: Voorschoten, 11 km landinwaarts, meet sinds juli 2014. Alle stations staan buiten de bebouwing, de meeste op een vliegveld, en meten wind op 10 meter hoogte in open terrein.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Bruikbare uren per maand en per station</summary>
+    <div>
+      <div class="controls"><div class="seg" role="group" aria-label="Soort uur tabel"><button type="button" id="t-std" aria-pressed="true" data-tb="standaard">Ruim</button><button type="button" id="t-bug" aria-pressed="false" data-tb="buggy">Streng</button></div></div>
+      <div class="tablewrap" id="tb-monthly"></div>
+      <p>Gemiddeld 2015-2025.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Statistiek bij de toetsen</summary>
+    <div>
+      <ul>
+        <li>Groepsverschil aan zee min landinwaarts, 1996-2025, bootstrap over jaren (5.000 trekkingen, 95%-interval). Bruikbare uren ruim: -585 (-611 tot -557). Streng: -511 (-533 tot -488). Zonuren: +155 (+140 tot +170). Grijze dagen: -10 (-11 tot -9). Wind overdag: +1,9 m/s. Natte uren overdag: -0,7 procentpunt (-0,8 tot -0,5); 's nachts: 0,0.</li>
+        <li>Volledige scheiding (elk kuststation slechter dan elk binnenlandstation): bruikbare uren 30 van 30 jaren, wind 30 van 30, zonuren 28 van 30.</li>
+        <li>Gevoeligheid: ondergrens gevoelstemperatuur 0 tot 10 °C, bovengrens 25 tot 32 °C, wind 5,5 / 8 / 10,8 m/s of geen, drie regendefinities, gevoels- of luchttemperatuur, daglicht vanaf zonsopkomst of schemering.</li>
+        <li>Zonuren zakken rond 2000 bij Hoek van Holland en Vlissingen (breuktoets). De volgorde blijft vóór en na gelijk.</li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary>Beperkingen</summary>
+    <div>
+      <ul>
+        <li>Den Haag heeft geen KNMI-station. Wat de kust en Voorschoten laten zien, geldt voor de kuststrook en de polder, niet aantoonbaar voor de Haagse straten.</li>
+        <li>Wind op 10 meter in open terrein is meer dan je in een straat of park voelt. De aantallen uren zijn daarom een ondergrens; het verschil tussen kust en binnenland blijft.</li>
+        <li>Voorschoten meet pas sinds 2014. Het beeld van de overgang rust op één station en tien jaar.</li>
+        <li>KNMI-uurdata zijn niet gecorrigeerd voor stationswijzigingen. De vergelijking tussen periodes is alleen een check op de volgorde, geen klimaattrend.</li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary>Bronnen</summary>
+    <div>
+      <p>KNMI-uurgegevens (open data) van 11 stations, opgehaald 27 november 2026. Stationswijzigingen uit KNMI-rapporten WR-26-01, TR-26-04 en TR-394 en het KNMI-logboek. Scripts en volledige bronnenlijst in de projectmap (<code>scripts/</code>, <code>data/SOURCES.md</code>).</p>
+    </div>
+  </details>
+  </div>
+</section>
+
+</div>
+</main>
+<footer><div class="inner">Rapport 27 november 2026 · eigen analyse op openbare KNMI-data.</div></footer>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var NS = "http://www.w3.org/2000/svg";
+  var MON = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  var COASTS = ["Den Haag", "Den Haag kust", "Vlissingen", "Den Helder"], INL = "Voorschoten";
+  var S = { def: "standaard", hp: "Den Haag", hd: "buggy", tb: "standaard" };
+  var STN = { "Den Haag": "Hoek van Holland", "Den Haag kust": "Hoek van Holland", "Voorschoten": "Voorschoten", "Utrecht": "De Bilt", "Amsterdam": "Schiphol", "Rotterdam": "Rotterdam Airport", "Groningen": "Eelde", "Den Helder": "De Kooy", "Eindhoven": "Eindhoven", "Maastricht": "Maastricht", "Vlissingen": "Vlissingen" };
+  function el(tag, a, p, t) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; if (p) p.appendChild(e); return e; }
+  function svg(id, w, h) { var b = document.getElementById(id); b.innerHTML = ""; return el("svg", { viewBox: "0 0 " + w + " " + h, role: "img" }, b); }
+  function fmt(n) { return Math.round(n).toLocaleString("nl-NL"); }
+  function dec(n) { return n.toFixed(1).replace(".", ","); }
+  function isC(n) { return COASTS.indexOf(n) >= 0; }
+  function col(n) { return isC(n) ? "var(--sea)" : n === INL ? "var(--dune)" : "var(--other)"; }
+  function lab(n) { return STN[n] || n; }
+  function bold(n) { return isC(n) || n === INL ? 600 : 400; }
+
+  function grids() {
+    var C = D.coast;
+    var items = [["Aan zee", "gemiddelde van 3 kuststations", C.fail_standaard_wind.coast], ["Landinwaarts", "gemiddelde van 6 stations", C.fail_standaard_wind.inland]];
+    var box = document.getElementById("grids"); box.innerHTML = "";
+    items.forEach(function (it) {
+      var n = Math.round(it[2]), wrap = document.createElement("div"); wrap.className = "grid";
+      var s = el("svg", { viewBox: "0 0 100 100", role: "img", "aria-label": n + " van 100 lichte uren windkracht 5 of meer, " + it[0].toLowerCase() }, wrap);
+      var order = []; for (var i = 0; i < 100; i++) order.push(i);
+      var seed = n * 7 + 3; order.sort(function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 - 0.5; });
+      var on = {}; order.slice(0, n).forEach(function (i) { on[i] = true; });
+      for (var i = 0; i < 100; i++) {
+        var c = el("circle", { cx: 5 + (i % 10) * 10, cy: 5 + Math.floor(i / 10) * 10, r: 3.6, fill: on[i] ? "var(--gust)" : "var(--hero-dot)", class: on[i] ? "dot on" : "dot" }, s);
+        if (on[i]) c.style.animationDelay = (order.indexOf(i) * 18) + "ms";
+      }
+      var big = document.createElement("div"); big.className = "big"; big.textContent = n + " / 100";
+      var who = document.createElement("div"); who.className = "who"; who.innerHTML = it[0] + "<span>" + it[1] + "</span>";
+      wrap.appendChild(big); wrap.appendChild(who); box.appendChild(wrap);
+    });
+  }
+
+  function rows(names, id, top) {
+    var W = 720, rh = 28, L = 165, H = top + names.length * rh + 6;
+    var s = svg(id, W, H);
+    names.forEach(function (n, i) { el("text", { x: L - 12, y: top + i * rh + rh / 2 + 4, "text-anchor": "end", "font-weight": bold(n) }, s, lab(n)); });
+    return { s: s, W: W, rh: rh, top: top, L: L, H: H };
+  }
+
+  function sun() {
+    var r = D.reputation["2015-2025"];
+    var names = Object.keys(r.zonuren).sort(function (a, b) { return r.zonuren[b] - r.zonuren[a]; });
+    var g = rows(names, "ch-sun", 30), s = g.s, L = g.L;
+    el("text", { x: L, y: 16, class: "m" }, s, "zonuren per jaar");
+    el("text", { x: 560, y: 16, class: "m" }, s, "grijze dagen");
+    var x0 = 1700, x1 = 2100, xs = function (v) { return L + (v - x0) / (x1 - x0) * 330; };
+    [1700, 1800, 1900, 2000, 2100].forEach(function (t) { el("line", { x1: xs(t), x2: xs(t), y1: g.top - 4, y2: g.H - 4, stroke: "var(--line)" }, s); });
+    names.forEach(function (n, i) {
+      var y = g.top + i * g.rh + g.rh / 2, v = r.zonuren[n], gr = r.grijze_dagen[n];
+      el("line", { x1: xs(x0), x2: xs(v), y1: y, y2: y, stroke: col(n), "stroke-width": 2 }, s);
+      el("circle", { cx: xs(v), cy: y, r: 6, fill: col(n) }, s);
+      el("text", { x: xs(v) + 11, y: y + 4, class: "mono" }, s, fmt(v));
+      var nb = Math.round(gr / 10);
+      for (var k = 0; k < nb; k++) el("rect", { x: 560 + k * 13, y: y - 6, width: 10, height: 12, fill: col(n), "fill-opacity": 0.85 }, s);
+      el("text", { x: 560 + nb * 13 + 6, y: y + 4, class: "mono" }, s, fmt(gr));
+    });
+  }
+
+  function rain() {
+    var d = D.coast.wet_day_station, n = D.coast.wet_night_station;
+    var names = Object.keys(d).sort(function (a, b) { return d[a] - d[b]; });
+    var g = rows(names, "ch-rain", 34), s = g.s, L = g.L;
+    var lo = 9, hi = 13.5, x = function (v) { return L + (v - lo) / (hi - lo) * 460; };
+    for (var t = lo; t <= hi; t++) { el("line", { x1: x(t), x2: x(t), y1: g.top - 4, y2: g.H - 4, stroke: "var(--line)" }, s); el("text", { x: x(t), y: 16, "text-anchor": "middle", class: "m mono" }, s, t + "%"); }
+    names.forEach(function (k, i) {
+      var y = g.top + i * g.rh + g.rh / 2;
+      el("line", { x1: x(d[k]), x2: x(n[k]), y1: y, y2: y, stroke: col(k), "stroke-width": 2, "stroke-opacity": 0.6 }, s);
+      el("circle", { cx: x(d[k]), cy: y, r: 6, fill: col(k) }, s);
+      el("circle", { cx: x(n[k]), cy: y, r: 5.5, fill: "var(--surface)", stroke: col(k), "stroke-width": 2 }, s);
+    });
+    el("circle", { cx: g.W - 110, cy: 12, r: 5, fill: "var(--muted)" }, s);
+    el("text", { x: g.W - 100, y: 16, class: "m" }, s, "dag");
+    el("circle", { cx: g.W - 60, cy: 12, r: 4.5, fill: "var(--surface)", stroke: "var(--muted)", "stroke-width": 2 }, s);
+    el("text", { x: g.W - 50, y: 16, class: "m" }, s, "nacht");
+  }
+
+  function wind() {
+    var w = D.coast.wind_station, names = Object.keys(w).sort(function (a, b) { return w[b] - w[a]; });
+    var g = rows(names, "ch-wind", 40), s = g.s, L = g.L;
+    var x = function (v) { return L + v / 8 * 460; };
+    [[0, 1.6, "Bft 0-1"], [1.6, 3.4, "Bft 2"], [3.4, 5.5, "Bft 3"], [5.5, 8, "Bft 4"]].forEach(function (b, i) {
+      el("rect", { x: x(b[0]), y: g.top - 6, width: x(b[1]) - x(b[0]), height: g.H - g.top, fill: "var(--sea)", "fill-opacity": 0.03 + i * 0.045 }, s);
+      el("text", { x: (x(b[0]) + x(b[1])) / 2, y: 22, "text-anchor": "middle", class: "m" }, s, b[2]);
+    });
+    names.forEach(function (n, i) {
+      var y = g.top + i * g.rh;
+      el("rect", { x: L, y: y + 6, width: x(w[n]) - L, height: g.rh - 14, fill: col(n) }, s);
+      el("text", { x: x(w[n]) + 8, y: y + g.rh / 2 + 3, class: "mono" }, s, dec(w[n]) + " m/s");
+    });
+  }
+
+  function annual() {
+    var a = D[S.def].annual_2015;
+    var names = Object.keys(a).sort(function (p, q) { return a[q] - a[p]; });
+    var W = 720, rh = 30, top = 8, L = 165, H = top + names.length * rh + 26;
+    var s = svg("ch-annual", W, H);
+    var max = Math.ceil(a[names[0]] / 500) * 500, x = function (v) { return L + v / max * 470; };
+    for (var t = 0; t <= max; t += 500) { el("line", { x1: x(t), x2: x(t), y1: top, y2: H - 22, stroke: "var(--line)" }, s); el("text", { x: x(t), y: H - 6, "text-anchor": "middle", class: "m mono" }, s, fmt(t)); }
+    names.forEach(function (n, i) {
+      var y = top + i * rh;
+      el("text", { x: L - 12, y: y + rh / 2 + 4, "text-anchor": "end", "font-weight": bold(n) }, s, lab(n));
+      el("rect", { x: L, y: y + 6, width: x(a[n]) - L, height: rh - 12, fill: col(n) }, s);
+      el("text", { x: x(a[n]) + 8, y: y + rh / 2 + 4, class: "mono" }, s, fmt(a[n]));
+    });
+  }
+
+  function gradient() {
+    var G = D.gradient;
+    var panels = [["Zonuren per jaar", G.zon, fmt, 1700], ["Lichte uren met windkracht 5+", G.wind, function (v) { return Math.round(v) + "%"; }, 0], ["Bruikbare uren per jaar", G.uren, fmt, 1500]];
+    var cols = ["var(--sea)", "var(--dune)", "var(--other)"], names = ["aan zee", "11 km", "landinwaarts"];
+    var W = 720, H = 250, pw = 220, gap = 30;
+    var s = svg("ch-gradient", W, H);
+    panels.forEach(function (p, j) {
+      var x0 = j * (pw + gap) + 5, max = Math.max.apply(null, p[1]) * 1.1, base = p[3];
+      el("text", { x: x0, y: 16, "font-weight": 600 }, s, p[0]);
+      var y = function (v) { return 200 - (v - base) / (max - base) * 160; };
+      el("line", { x1: x0, x2: x0 + pw, y1: 200, y2: 200, stroke: "var(--line)" }, s);
+      p[1].forEach(function (v, i) {
+        var bx = x0 + 10 + i * 70;
+        el("rect", { x: bx, y: y(v), width: 52, height: 200 - y(v), fill: cols[i] }, s);
+        el("text", { x: bx + 26, y: y(v) - 6, "text-anchor": "middle", class: "mono" }, s, p[2](v));
+        el("text", { x: bx + 26, y: 218, "text-anchor": "middle", class: "m" }, s, names[i]);
+      });
+      if (base > 0) el("text", { x: x0, y: 242, class: "m" }, s, "as begint bij " + fmt(base));
+    });
+  }
+
+  function heat() {
+    var P = D.practical[S.hd + " " + S.hp], Wn = D.practical["window2h " + S.hd + " " + S.hp];
+    var hours = []; for (var h = 5; h <= 22; h++) hours.push(h);
+    var L = 40, top = 22, cw = 31, ch = 22, W = L + hours.length * cw + 120, H = top + 12 * ch + 6;
+    var s = svg("ch-heat", W, H), base = S.hp === "Den Haag" ? "var(--sea)" : "var(--dune)";
+    hours.forEach(function (h, j) { el("text", { x: L + j * cw + cw / 2, y: 13, "text-anchor": "middle", class: "m mono" }, s, h); });
+    var wx = L + hours.length * cw + 16;
+    el("text", { x: wx, y: 13, class: "m" }, s, "2 uur achter elkaar");
+    for (var m = 1; m <= 12; m++) {
+      var y = top + (m - 1) * ch, row = P[String(m)];
+      el("text", { x: L - 8, y: y + ch / 2 + 4, "text-anchor": "end", class: "m" }, s, MON[m - 1]);
+      hours.forEach(function (h, j) {
+        var v = row[String(h)];
+        if (v === undefined) return;
+        el("rect", { x: L + j * cw + 1, y: y + 1, width: cw - 2, height: ch - 2, fill: base, "fill-opacity": Math.max(0.05, v / 90) }, s);
+        if (v >= 10) el("text", { x: L + j * cw + cw / 2, y: y + ch / 2 + 4, "text-anchor": "middle", class: "mono", "font-size": 10, fill: v > 50 ? "var(--bg)" : "var(--ink)" }, s, Math.round(v));
+      });
+      var w = Wn[String(m)];
+      el("rect", { x: wx, y: y + 5, width: w * 0.75, height: ch - 10, fill: base }, s);
+      el("text", { x: wx + w * 0.75 + 5, y: y + ch / 2 + 4, class: "mono" }, s, Math.round(w) + "%");
+    }
+  }
+
+  function table() {
+    var m = D[S.tb].monthly_2015, a = D[S.tb].annual_2015;
+    var names = Object.keys(m).sort(function (p, q) { return a[q] - a[p]; });
+    var h = "<table><thead><tr><th>Station</th>" + MON.map(function (n) { return "<th class='r'>" + n + "</th>"; }).join("") + "<th class='r'>jaar</th></tr></thead><tbody>";
+    names.forEach(function (n) { h += "<tr class='" + (isC(n) ? "k" : n === INL ? "l" : "") + "'><td>" + lab(n) + "</td>" + m[n].map(function (v) { return "<td class='r'>" + Math.round(v) + "</td>"; }).join("") + "<td class='r'>" + fmt(a[n]) + "</td></tr>"; });
+    document.getElementById("tb-monthly").innerHTML = h + "</tbody></table>";
+  }
+
+  function bind(attr, fn) {
+    document.querySelectorAll("[data-" + attr + "]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        S[attr] = b.getAttribute("data-" + attr);
+        document.querySelectorAll("[data-" + attr + "]").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        fn();
+      });
+    });
+  }
+  bind("def", annual); bind("hp", heat); bind("hd", heat); bind("tb", table);
+  grids(); sun(); rain(); wind(); annual(); gradient(); heat(); table();
+})();
+</script>

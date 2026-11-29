@@ -1,0 +1,402 @@
+{
+ "rain_1996-2025": {
+  "Voorschoten": {
+   "dag_nat_duur": 10.95,
+   "nacht_nat_duur": 13.48,
+   "dag_nat_mm": 10.95,
+   "nacht_nat_mm": 13.48
+  },
+  "Den Helder": {
+   "dag_nat_duur": 10.59,
+   "nacht_nat_duur": 12.87,
+   "dag_nat_mm": 10.59,
+   "nacht_nat_mm": 12.87
+  },
+  "Amsterdam": {
+   "dag_nat_duur": 11.24,
+   "nacht_nat_duur": 13.06,
+   "dag_nat_mm": 11.24,
+   "nacht_nat_mm": 13.06
+  },
+  "Utrecht": {
+   "dag_nat_duur": 11.36,
+   "nacht_nat_duur": 12.6,
+   "dag_nat_mm": 11.36,
+   "nacht_nat_mm": 12.6
+  },
+  "Groningen": {
+   "dag_nat_duur": 11.85,
+   "nacht_nat_duur": 13.25,
+   "dag_nat_mm": 11.85,
+   "nacht_nat_mm": 13.24
+  },
+  "Vlissingen": {
+   "dag_nat_duur": 10.23,
+   "nacht_nat_duur": 11.68,
+   "dag_nat_mm": 10.23,
+   "nacht_nat_mm": 11.67
+  },
+  "Den Haag": {
+   "dag_nat_duur": 10.56,
+   "nacht_nat_duur": 12.75,
+   "dag_nat_mm": 10.56,
+   "nacht_nat_mm": 12.75
+  },
+  "Rotterdam": {
+   "dag_nat_duur": 11.11,
+   "nacht_nat_duur": 12.94,
+   "dag_nat_mm": 11.11,
+   "nacht_nat_mm": 12.94
+  },
+  "Eindhoven": {
+   "dag_nat_duur": 10.5,
+   "nacht_nat_duur": 11.33,
+   "dag_nat_mm": 10.5,
+   "nacht_nat_mm": 11.33
+  },
+  "Maastricht": {
+   "dag_nat_duur": 10.72,
+   "nacht_nat_duur": 11.47,
+   "dag_nat_mm": 10.72,
+   "nacht_nat_mm": 11.47
+  }
+ },
+ "rain_2015-2025": {
+  "Voorschoten": {
+   "dag_nat_duur": 10.96,
+   "nacht_nat_duur": 13.53,
+   "dag_nat_mm": 10.96,
+   "nacht_nat_mm": 13.53
+  },
+  "Den Helder": {
+   "dag_nat_duur": 10.51,
+   "nacht_nat_duur": 13.18,
+   "dag_nat_mm": 10.51,
+   "nacht_nat_mm": 13.18
+  },
+  "Amsterdam": {
+   "dag_nat_duur": 11.09,
+   "nacht_nat_duur": 13.39,
+   "dag_nat_mm": 11.09,
+   "nacht_nat_mm": 13.39
+  },
+  "Utrecht": {
+   "dag_nat_duur": 11.14,
+   "nacht_nat_duur": 12.99,
+   "dag_nat_mm": 11.14,
+   "nacht_nat_mm": 12.99
+  },
+  "Groningen": {
+   "dag_nat_duur": 11.52,
+   "nacht_nat_duur": 13.43,
+   "dag_nat_mm": 11.52,
+   "nacht_nat_mm": 13.43
+  },
+  "Vlissingen": {
+   "dag_nat_duur": 10.03,
+   "nacht_nat_duur": 11.73,
+   "dag_nat_mm": 10.03,
+   "nacht_nat_mm": 11.73
+  },
+  "Den Haag": {
+   "dag_nat_duur": 10.31,
+   "nacht_nat_duur": 12.82,
+   "dag_nat_mm": 10.31,
+   "nacht_nat_mm": 12.82
+  },
+  "Rotterdam": {
+   "dag_nat_duur": 11.06,
+   "nacht_nat_duur": 13.38,
+   "dag_nat_mm": 11.06,
+   "nacht_nat_mm": 13.38
+  },
+  "Eindhoven": {
+   "dag_nat_duur": 10.2,
+   "nacht_nat_duur": 11.68,
+   "dag_nat_mm": 10.2,
+   "nacht_nat_mm": 11.68
+  },
+  "Maastricht": {
+   "dag_nat_duur": 10.24,
+   "nacht_nat_duur": 11.55,
+   "dag_nat_mm": 10.24,
+   "nacht_nat_mm": 11.55
+  }
+ },
+ "rain_1996-2021": {
+  "Voorschoten": {
+   "dag_nat_duur": 10.97,
+   "nacht_nat_duur": 13.48,
+   "dag_nat_mm": 10.96,
+   "nacht_nat_mm": 13.48
+  },
+  "Den Helder": {
+   "dag_nat_duur": 10.6,
+   "nacht_nat_duur": 12.81,
+   "dag_nat_mm": 10.6,
+   "nacht_nat_mm": 12.81
+  },
+  "Amsterdam": {
+   "dag_nat_duur": 11.22,
+   "nacht_nat_duur": 12.98,
+   "dag_nat_mm": 11.22,
+   "nacht_nat_mm": 12.98
+  },
+  "Utrecht": {
+   "dag_nat_duur": 11.37,
+   "nacht_nat_duur": 12.55,
+   "dag_nat_mm": 11.37,
+   "nacht_nat_mm": 12.55
+  },
+  "Groningen": {
+   "dag_nat_duur": 11.97,
+   "nacht_nat_duur": 13.2,
+   "dag_nat_mm": 11.97,
+   "nacht_nat_mm": 13.2
+  },
+  "Vlissingen": {
+   "dag_nat_duur": 10.23,
+   "nacht_nat_duur": 11.73,
+   "dag_nat_mm": 10.23,
+   "nacht_nat_mm": 11.73
+  },
+  "Den Haag": {
+   "dag_nat_duur": 10.68,
+   "nacht_nat_duur": 12.85,
+   "dag_nat_mm": 10.68,
+   "nacht_nat_mm": 12.85
+  },
+  "Rotterdam": {
+   "dag_nat_duur": 11.13,
+   "nacht_nat_duur": 12.92,
+   "dag_nat_mm": 11.13,
+   "nacht_nat_mm": 12.92
+  },
+  "Eindhoven": {
+   "dag_nat_duur": 10.52,
+   "nacht_nat_duur": 11.28,
+   "dag_nat_mm": 10.52,
+   "nacht_nat_mm": 11.28
+  },
+  "Maastricht": {
+   "dag_nat_duur": 10.84,
+   "nacht_nat_duur": 11.4,
+   "dag_nat_mm": 10.84,
+   "nacht_nat_mm": 11.4
+  }
+ },
+ "alleen_regen_duur": {
+  "1996-2025": {
+   "Den Haag": 3931,
+   "Rotterdam": 3909,
+   "Utrecht": 3905,
+   "Amsterdam": 3910,
+   "Eindhoven": 3938,
+   "Maastricht": 3927,
+   "Groningen": 3887,
+   "Vlissingen": 3961,
+   "Den Helder": 3941
+  },
+  "2015-2025": {
+   "Voorschoten": 3921,
+   "Den Haag": 3944,
+   "Rotterdam": 3910,
+   "Utrecht": 3913,
+   "Amsterdam": 3918,
+   "Eindhoven": 3948,
+   "Maastricht": 3941,
+   "Groningen": 3906,
+   "Vlissingen": 3966,
+   "Den Helder": 3947
+  }
+ },
+ "alleen_regen_std": {
+  "1996-2025": {
+   "Den Haag": 3931,
+   "Rotterdam": 3909,
+   "Utrecht": 3905,
+   "Amsterdam": 3910,
+   "Eindhoven": 3938,
+   "Maastricht": 3927,
+   "Groningen": 3887,
+   "Vlissingen": 3961,
+   "Den Helder": 3941
+  },
+  "2015-2025": {
+   "Voorschoten": 3921,
+   "Den Haag": 3944,
+   "Rotterdam": 3910,
+   "Utrecht": 3913,
+   "Amsterdam": 3918,
+   "Eindhoven": 3948,
+   "Maastricht": 3941,
+   "Groningen": 3906,
+   "Vlissingen": 3966,
+   "Den Helder": 3947
+  }
+ },
+ "sun_1996-2000": {
+  "Den Helder": {
+   "sun": 1757.0,
+   "grey": 87.0
+  },
+  "Amsterdam": {
+   "sun": 1622.0,
+   "grey": 96.0
+  },
+  "Utrecht": {
+   "sun": 1578.0,
+   "grey": 100.0
+  },
+  "Groningen": {
+   "sun": 1518.0,
+   "grey": 99.0
+  },
+  "Vlissingen": {
+   "sun": 1788.0,
+   "grey": 83.0
+  },
+  "Den Haag": {
+   "sun": 1778.0,
+   "grey": 87.0
+  },
+  "Rotterdam": {
+   "sun": 1588.0,
+   "grey": 94.0
+  },
+  "Eindhoven": {
+   "sun": 1608.0,
+   "grey": 97.0
+  },
+  "Maastricht": {
+   "sun": 1564.0,
+   "grey": 104.0
+  }
+ },
+ "sun_2001-2025": {
+  "Voorschoten": {
+   "sun": 1995.0,
+   "grey": 78.0
+  },
+  "Den Helder": {
+   "sun": 1971.0,
+   "grey": 76.0
+  },
+  "Amsterdam": {
+   "sun": 1859.0,
+   "grey": 82.0
+  },
+  "Utrecht": {
+   "sun": 1807.0,
+   "grey": 87.0
+  },
+  "Groningen": {
+   "sun": 1767.0,
+   "grey": 87.0
+  },
+  "Vlissingen": {
+   "sun": 1971.0,
+   "grey": 73.0
+  },
+  "Den Haag": {
+   "sun": 1936.0,
+   "grey": 78.0
+  },
+  "Rotterdam": {
+   "sun": 1837.0,
+   "grey": 83.0
+  },
+  "Eindhoven": {
+   "sun": 1814.0,
+   "grey": 84.0
+  },
+  "Maastricht": {
+   "sun": 1787.0,
+   "grey": 88.0
+  }
+ },
+ "sun_2015-2025": {
+  "Voorschoten": {
+   "sun": 1995.0,
+   "grey": 78.0
+  },
+  "Den Helder": {
+   "sun": 2039.0,
+   "grey": 72.0
+  },
+  "Amsterdam": {
+   "sun": 1947.0,
+   "grey": 80.0
+  },
+  "Utrecht": {
+   "sun": 1899.0,
+   "grey": 85.0
+  },
+  "Groningen": {
+   "sun": 1845.0,
+   "grey": 86.0
+  },
+  "Vlissingen": {
+   "sun": 2067.0,
+   "grey": 70.0
+  },
+  "Den Haag": {
+   "sun": 2019.0,
+   "grey": 75.0
+  },
+  "Rotterdam": {
+   "sun": 1938.0,
+   "grey": 78.0
+  },
+  "Eindhoven": {
+   "sun": 1906.0,
+   "grey": 80.0
+  },
+  "Maastricht": {
+   "sun": 1892.0,
+   "grey": 83.0
+  }
+ },
+ "wind_quantiles_daylight": {
+  "Voorschoten": {
+   "0.5": 5.0,
+   "0.9": 8.0
+  },
+  "Den Helder": {
+   "0.5": 5.0,
+   "0.9": 9.8
+  },
+  "Amsterdam": {
+   "0.5": 5.0,
+   "0.9": 9.0
+  },
+  "Utrecht": {
+   "0.5": 4.0,
+   "0.9": 6.0
+  },
+  "Groningen": {
+   "0.5": 4.0,
+   "0.9": 7.0
+  },
+  "Vlissingen": {
+   "0.5": 6.0,
+   "0.9": 10.0
+  },
+  "Den Haag": {
+   "0.5": 7.0,
+   "0.9": 11.0
+  },
+  "Rotterdam": {
+   "0.5": 4.0,
+   "0.9": 8.0
+  },
+  "Eindhoven": {
+   "0.5": 4.0,
+   "0.9": 7.0
+  },
+  "Maastricht": {
+   "0.5": 4.0,
+   "0.9": 7.0
+  }
+ }
+}

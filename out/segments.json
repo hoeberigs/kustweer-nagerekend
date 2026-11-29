@@ -1,0 +1,100 @@
+{
+ "standaard | 1996-2007 oude pieropstelling": {
+  "rank": 9,
+  "hours_dh": 1738,
+  "median_others": 2488,
+  "ws_dh": 7.09,
+  "ws_next_windiest": 6.16
+ },
+ "standaard | 2008-2012 nieuwe pier": {
+  "rank": 9,
+  "hours_dh": 1751,
+  "median_others": 2520,
+  "ws_dh": 7.01,
+  "ws_next_windiest": 6.33
+ },
+ "standaard | 2013-2017 Splitsingsdam": {
+  "rank": 9,
+  "hours_dh": 1723,
+  "median_others": 2567,
+  "ws_dh": 7.25,
+  "ws_next_windiest": 6.32
+ },
+ "standaard | 2019-2025 terug op pier": {
+  "rank": 9,
+  "hours_dh": 1896,
+  "median_others": 2685,
+  "ws_dh": 6.93,
+  "ws_next_windiest": 6.29
+ },
+ "standaard | 1999-2025 na verplaatsing Rotterdam": {
+  "rank": 9,
+  "hours_dh": 1800,
+  "median_others": 2583,
+  "ws_dh": 7.05,
+  "ws_next_windiest": 6.23
+ },
+ "standaard | 2015-2025 na verplaatsing Schiphol": {
+  "rank": 9,
+  "hours_dh": 1863,
+  "median_others": 2654,
+  "ws_dh": 7.0,
+  "ws_next_windiest": 6.29
+ },
+ "standaard | 2010-2025 na verplaatsing De Bilt/Eelde/Beek/De Kooy": {
+  "rank": 9,
+  "hours_dh": 1819,
+  "median_others": 2621,
+  "ws_dh": 7.03,
+  "ws_next_windiest": 6.27
+ },
+ "buggy | 1996-2007 oude pieropstelling": {
+  "rank": 9,
+  "hours_dh": 873,
+  "median_others": 1451,
+  "ws_dh": 7.09,
+  "ws_next_windiest": 6.16
+ },
+ "buggy | 2008-2012 nieuwe pier": {
+  "rank": 9,
+  "hours_dh": 901,
+  "median_others": 1468,
+  "ws_dh": 7.01,
+  "ws_next_windiest": 6.33
+ },
+ "buggy | 2013-2017 Splitsingsdam": {
+  "rank": 9,
+  "hours_dh": 855,
+  "median_others": 1555,
+  "ws_dh": 7.25,
+  "ws_next_windiest": 6.32
+ },
+ "buggy | 2019-2025 terug op pier": {
+  "rank": 9,
+  "hours_dh": 971,
+  "median_others": 1618,
+  "ws_dh": 6.93,
+  "ws_next_windiest": 6.29
+ },
+ "buggy | 1999-2025 na verplaatsing Rotterdam": {
+  "rank": 9,
+  "hours_dh": 919,
+  "median_others": 1545,
+  "ws_dh": 7.05,
+  "ws_next_windiest": 6.23
+ },
+ "buggy | 2015-2025 na verplaatsing Schiphol": {
+  "rank": 9,
+  "hours_dh": 939,
+  "median_others": 1609,
+  "ws_dh": 7.0,
+  "ws_next_windiest": 6.29
+ },
+ "buggy | 2010-2025 na verplaatsing De Bilt/Eelde/Beek/De Kooy": {
+  "rank": 9,
+  "hours_dh": 925,
+  "median_others": 1583,
+  "ws_dh": 7.03,
+  "ws_next_windiest": 6.27
+ }
+}

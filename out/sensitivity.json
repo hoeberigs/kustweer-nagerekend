@@ -1,0 +1,293 @@
+{
+ "n": 720,
+ "rank_hvh_dist": {
+  "1": 49,
+  "2": 26,
+  "3": 22,
+  "4": 4,
+  "5": 8,
+  "6": 12,
+  "7": 13,
+  "8": 7,
+  "9": 579
+ },
+ "rank_vs_dist": {
+  "1": 17,
+  "2": 40,
+  "3": 93,
+  "4": 73,
+  "5": 157,
+  "6": 335,
+  "7": 5
+ },
+ "by_t_min": {
+  "0.0": {
+   "hvh_mean_rank": 7.78,
+   "hvh_last_pct": 81,
+   "vs_mean_rank": 4.56,
+   "vs_last_pct": 0
+  },
+  "3.0": {
+   "hvh_mean_rank": 7.87,
+   "hvh_last_pct": 81,
+   "vs_mean_rank": 4.73,
+   "vs_last_pct": 0
+  },
+  "5.0": {
+   "hvh_mean_rank": 7.83,
+   "hvh_last_pct": 79,
+   "vs_mean_rank": 4.7,
+   "vs_last_pct": 0
+  },
+  "8.0": {
+   "hvh_mean_rank": 7.85,
+   "hvh_last_pct": 79,
+   "vs_mean_rank": 4.92,
+   "vs_last_pct": 0
+  },
+  "10.0": {
+   "hvh_mean_rank": 7.92,
+   "hvh_last_pct": 82,
+   "vs_mean_rank": 5.38,
+   "vs_last_pct": 0
+  }
+ },
+ "by_t_max": {
+  "25.0": {
+   "hvh_mean_rank": 7.78,
+   "hvh_last_pct": 79,
+   "vs_mean_rank": 4.43,
+   "vs_last_pct": 0
+  },
+  "28.0": {
+   "hvh_mean_rank": 7.88,
+   "hvh_last_pct": 81,
+   "vs_mean_rank": 4.9,
+   "vs_last_pct": 0
+  },
+  "32.0": {
+   "hvh_mean_rank": 7.89,
+   "hvh_last_pct": 81,
+   "vs_mean_rank": 5.25,
+   "vs_last_pct": 0
+  }
+ },
+ "by_wind_max": {
+  "5.5": {
+   "hvh_mean_rank": 9.0,
+   "hvh_last_pct": 100,
+   "vs_mean_rank": 6.0,
+   "vs_last_pct": 0
+  },
+  "8.0": {
+   "hvh_mean_rank": 9.0,
+   "hvh_last_pct": 100,
+   "vs_mean_rank": 5.77,
+   "vs_last_pct": 0
+  },
+  "10.8": {
+   "hvh_mean_rank": 8.67,
+   "hvh_last_pct": 88,
+   "vs_mean_rank": 3.62,
+   "vs_last_pct": 0
+  },
+  "geen": {
+   "hvh_mean_rank": 4.73,
+   "hvh_last_pct": 33,
+   "vs_mean_rank": 4.04,
+   "vs_last_pct": 0
+  }
+ },
+ "by_rain": {
+  "droog": {
+   "hvh_mean_rank": 7.29,
+   "hvh_last_pct": 68,
+   "vs_mean_rank": 4.83,
+   "vs_last_pct": 0
+  },
+  "licht": {
+   "hvh_mean_rank": 8.15,
+   "hvh_last_pct": 87,
+   "vs_mean_rank": 4.85,
+   "vs_last_pct": 0
+  },
+  "verwaarloosbaar": {
+   "hvh_mean_rank": 8.12,
+   "hvh_last_pct": 87,
+   "vs_mean_rank": 4.89,
+   "vs_last_pct": 0
+  }
+ },
+ "by_use_feels": {
+  "False": {
+   "hvh_mean_rank": 7.03,
+   "hvh_last_pct": 69,
+   "vs_mean_rank": 4.56,
+   "vs_last_pct": 0
+  },
+  "True": {
+   "hvh_mean_rank": 8.67,
+   "hvh_last_pct": 92,
+   "vs_mean_rank": 5.16,
+   "vs_last_pct": 0
+  }
+ },
+ "by_sun_elev": {
+  "-6.0": {
+   "hvh_mean_rank": 7.86,
+   "hvh_last_pct": 81,
+   "vs_mean_rank": 4.9,
+   "vs_last_pct": 0
+  },
+  "0.0": {
+   "hvh_mean_rank": 7.84,
+   "hvh_last_pct": 80,
+   "vs_mean_rank": 4.81,
+   "vs_last_pct": 0
+  }
+ },
+ "best_rank_hvh": [
+  {
+   "t_min": 10.0,
+   "t_max": 32.0,
+   "wind_max": "geen",
+   "rain": "licht",
+   "use_feels": false,
+   "sun_elev": -6.0,
+   "rank_hvh": 1,
+   "rank_vs": 7,
+   "hours_hvh": 3123,
+   "hours_vs": 3151,
+   "median_others": 3103,
+   "best": "Den Haag"
+  },
+  {
+   "t_min": 8.0,
+   "t_max": 25.0,
+   "wind_max": "geen",
+   "rain": "droog",
+   "use_feels": false,
+   "sun_elev": -6.0,
+   "rank_hvh": 1,
+   "rank_vs": 3,
+   "hours_hvh": 3238,
+   "hours_vs": 3089,
+   "median_others": 2926,
+   "best": "Den Haag"
+  },
+  {
+   "t_min": 8.0,
+   "t_max": 25.0,
+   "wind_max": "geen",
+   "rain": "droog",
+   "use_feels": false,
+   "sun_elev": 0.0,
+   "rank_hvh": 1,
+   "rank_vs": 3,
+   "hours_hvh": 2933,
+   "hours_vs": 2815,
+   "median_others": 2662,
+   "best": "Den Haag"
+  },
+  {
+   "t_min": 0.0,
+   "t_max": 25.0,
+   "wind_max": "geen",
+   "rain": "droog",
+   "use_feels": true,
+   "sun_elev": 0.0,
+   "rank_hvh": 1,
+   "rank_vs": 2,
+   "hours_hvh": 3150,
+   "hours_vs": 3180,
+   "median_others": 3029,
+   "best": "Den Haag"
+  },
+  {
+   "t_min": 0.0,
+   "t_max": 25.0,
+   "wind_max": "geen",
+   "rain": "droog",
+   "use_feels": true,
+   "sun_elev": -6.0,
+   "rank_hvh": 1,
+   "rank_vs": 3,
+   "hours_hvh": 3498,
+   "hours_vs": 3538,
+   "median_others": 3370,
+   "best": "Den Haag"
+  }
+ ],
+ "best_rank_vs": [
+  {
+   "t_min": 5.0,
+   "t_max": 28.0,
+   "wind_max": 10.8,
+   "rain": "licht",
+   "use_feels": false,
+   "sun_elev": -6.0,
+   "rank_hvh": 9,
+   "rank_vs": 1,
+   "hours_hvh": 3584,
+   "hours_vs": 4071,
+   "median_others": 3900,
+   "best": "Utrecht"
+  },
+  {
+   "t_min": 5.0,
+   "t_max": 28.0,
+   "wind_max": 10.8,
+   "rain": "verwaarloosbaar",
+   "use_feels": false,
+   "sun_elev": -6.0,
+   "rank_hvh": 9,
+   "rank_vs": 1,
+   "hours_hvh": 3472,
+   "hours_vs": 3902,
+   "median_others": 3743,
+   "best": "Utrecht"
+  },
+  {
+   "t_min": 0.0,
+   "t_max": 25.0,
+   "wind_max": "geen",
+   "rain": "verwaarloosbaar",
+   "use_feels": true,
+   "sun_elev": 0.0,
+   "rank_hvh": 7,
+   "rank_vs": 1,
+   "hours_hvh": 3291,
+   "hours_vs": 3491,
+   "median_others": 3361,
+   "best": "Utrecht"
+  },
+  {
+   "t_min": 5.0,
+   "t_max": 28.0,
+   "wind_max": 10.8,
+   "rain": "verwaarloosbaar",
+   "use_feels": false,
+   "sun_elev": 0.0,
+   "rank_hvh": 9,
+   "rank_vs": 1,
+   "hours_hvh": 3120,
+   "hours_vs": 3523,
+   "median_others": 3366,
+   "best": "Utrecht"
+  },
+  {
+   "t_min": 8.0,
+   "t_max": 25.0,
+   "wind_max": 10.8,
+   "rain": "licht",
+   "use_feels": false,
+   "sun_elev": 0.0,
+   "rank_hvh": 9,
+   "rank_vs": 1,
+   "hours_hvh": 2764,
+   "hours_vs": 3141,
+   "median_others": 2975,
+   "best": "Utrecht"
+  }
+ ]
+}

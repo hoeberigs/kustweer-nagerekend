@@ -1,0 +1,242 @@
+{
+ "usable_standaard": {
+  "coast_mean": 2034.5,
+  "inland_mean": 2619.3,
+  "diff": -584.8,
+  "ci": [
+   -610.8,
+   -556.7
+  ],
+  "years": 30,
+  "years_same_sign": 30,
+  "years_fully_separated": 30
+ },
+ "fail_standaard_rain": {
+  "coast": 10.5,
+  "inland": 11.1,
+  "per_station": {
+   "Den Haag": 10.6,
+   "Vlissingen": 10.2,
+   "Den Helder": 10.6,
+   "Rotterdam": 11.1,
+   "Utrecht": 11.4,
+   "Amsterdam": 11.2,
+   "Eindhoven": 10.5,
+   "Maastricht": 10.7,
+   "Groningen": 11.8,
+   "Voorschoten": 11.0
+  }
+ },
+ "fail_standaard_temp": {
+  "coast": 35.4,
+  "inland": 30.2,
+  "per_station": {
+   "Den Haag": 36.6,
+   "Vlissingen": 34.7,
+   "Den Helder": 34.7,
+   "Rotterdam": 29.9,
+   "Utrecht": 27.5,
+   "Amsterdam": 31.7,
+   "Eindhoven": 28.8,
+   "Maastricht": 31.0,
+   "Groningen": 32.6,
+   "Voorschoten": 29.6
+  }
+ },
+ "fail_standaard_wind": {
+  "coast": 31.8,
+  "inland": 9.7,
+  "per_station": {
+   "Den Haag": 41.5,
+   "Vlissingen": 30.0,
+   "Den Helder": 23.8,
+   "Rotterdam": 12.5,
+   "Utrecht": 2.9,
+   "Amsterdam": 18.8,
+   "Eindhoven": 6.3,
+   "Maastricht": 8.3,
+   "Groningen": 9.6,
+   "Voorschoten": 13.4
+  }
+ },
+ "usable_buggy": {
+  "coast_mean": 1074.2,
+  "inland_mean": 1584.9,
+  "diff": -510.7,
+  "ci": [
+   -533.3,
+   -487.6
+  ],
+  "years": 30,
+  "years_same_sign": 30,
+  "years_fully_separated": 29
+ },
+ "fail_buggy_rain": {
+  "coast": 22.2,
+  "inland": 25.3,
+  "per_station": {
+   "Den Haag": 19.0,
+   "Vlissingen": 23.5,
+   "Den Helder": 24.0,
+   "Rotterdam": 24.8,
+   "Utrecht": 26.4,
+   "Amsterdam": 25.4,
+   "Eindhoven": 24.3,
+   "Maastricht": 24.3,
+   "Groningen": 26.5,
+   "Voorschoten": 23.8
+  }
+ },
+ "fail_buggy_temp": {
+  "coast": 47.8,
+  "inland": 43.2,
+  "per_station": {
+   "Den Haag": 49.2,
+   "Vlissingen": 47.1,
+   "Den Helder": 47.1,
+   "Rotterdam": 42.5,
+   "Utrecht": 40.8,
+   "Amsterdam": 44.5,
+   "Eindhoven": 42.2,
+   "Maastricht": 43.9,
+   "Groningen": 45.1,
+   "Voorschoten": 42.5
+  }
+ },
+ "fail_buggy_wind": {
+  "coast": 55.7,
+  "inland": 28.4,
+  "per_station": {
+   "Den Haag": 64.9,
+   "Vlissingen": 54.0,
+   "Den Helder": 48.0,
+   "Rotterdam": 32.7,
+   "Utrecht": 15.9,
+   "Amsterdam": 42.6,
+   "Eindhoven": 23.7,
+   "Maastricht": 25.5,
+   "Groningen": 29.9,
+   "Voorschoten": 36.1
+  }
+ },
+ "sun": {
+  "coast_mean": 1928.4,
+  "inland_mean": 1773.1,
+  "diff": 155.3,
+  "ci": [
+   139.5,
+   170.2
+  ],
+  "years": 30,
+  "years_same_sign": 30,
+  "years_fully_separated": 28
+ },
+ "grey": {
+  "coast_mean": 77.2,
+  "inland_mean": 87.3,
+  "diff": -10.1,
+  "ci": [
+   -11.4,
+   -8.8
+  ],
+  "years": 30,
+  "years_same_sign": 30,
+  "years_fully_separated": 10
+ },
+ "wind": {
+  "coast_mean": 6.4,
+  "inland_mean": 4.4,
+  "diff": 1.9,
+  "ci": [
+   1.9,
+   2.0
+  ],
+  "years": 30,
+  "years_same_sign": 30,
+  "years_fully_separated": 30
+ },
+ "wet_day": {
+  "coast_mean": 10.5,
+  "inland_mean": 11.1,
+  "diff": -0.7,
+  "ci": [
+   -0.8,
+   -0.5
+  ],
+  "years": 30,
+  "years_same_sign": 28,
+  "years_fully_separated": 5
+ },
+ "wet_night": {
+  "coast_mean": 12.4,
+  "inland_mean": 12.4,
+  "diff": -0.0,
+  "ci": [
+   -0.2,
+   0.2
+  ],
+  "years": 30,
+  "years_same_sign": 17,
+  "years_fully_separated": 1
+ },
+ "wet_day_station": {
+  "Den Haag": 10.56,
+  "Vlissingen": 10.23,
+  "Den Helder": 10.59,
+  "Rotterdam": 11.11,
+  "Utrecht": 11.36,
+  "Amsterdam": 11.24,
+  "Eindhoven": 10.5,
+  "Maastricht": 10.72,
+  "Groningen": 11.85
+ },
+ "wet_night_station": {
+  "Den Haag": 12.75,
+  "Vlissingen": 11.68,
+  "Den Helder": 12.87,
+  "Rotterdam": 12.93,
+  "Utrecht": 12.6,
+  "Amsterdam": 13.06,
+  "Eindhoven": 11.33,
+  "Maastricht": 11.47,
+  "Groningen": 13.25
+ },
+ "wind_station": {
+  "Den Haag": 7.06,
+  "Vlissingen": 6.24,
+  "Den Helder": 5.76,
+  "Rotterdam": 4.69,
+  "Utrecht": 3.72,
+  "Amsterdam": 5.33,
+  "Eindhoven": 4.13,
+  "Maastricht": 4.25,
+  "Groningen": 4.53,
+  "Voorschoten": 4.87
+ },
+ "grid": {
+  "n": 720,
+  "coast_lower": 606,
+  "by_wind": {
+   "5.5": {
+    "coast_lower": 180,
+    "n": 180,
+    "mean_diff": -868
+   },
+   "8.0": {
+    "coast_lower": 180,
+    "n": 180,
+    "mean_diff": -577
+   },
+   "10.8": {
+    "coast_lower": 165,
+    "n": 180,
+    "mean_diff": -151
+   },
+   "geen": {
+    "coast_lower": 81,
+    "n": 180,
+    "mean_diff": 24
+   }
+  }
+ }
+}

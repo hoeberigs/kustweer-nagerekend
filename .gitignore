@@ -1,0 +1,14 @@
+data/raw/
+data/ext/
+data/meta/
+data/*.parquet
+out/*.parquet
+out/core.json
+out/*.log
+video/fonts/
+video/audio/
+video/.hyperframes/
+video/renders/
+*.mp4
+__pycache__/
+.DS_Store

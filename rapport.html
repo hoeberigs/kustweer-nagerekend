@@ -1,0 +1,491 @@
+<title>Kustweer nagerekend</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: North Sea hero whose picture is the finding (100 daylight hours, windy ones lit), then short chapters of one finding and one chart; method folds away at the end */
+:root {
+  --bg: #eef2f3;
+  --surface: #fbfcfc;
+  --ink: #0e1e26;
+  --muted: #55666d;
+  --line: #d4dde0;
+  --sea: #0d6382;
+  --dune: #94762a;
+  --other: #a9b4b8;
+  --gust: #d8553f;
+  --good: #2c7a4b;
+  --bad: #b23b2e;
+  --mid: #a8661c;
+  --hero-bg: #0b3a4e;
+  --hero-fg: #eef6f8;
+  --hero-muted: #9fc0cc;
+  --hero-dot: #2b5c70;
+  --display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --text: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1519; --surface: #132027; --ink: #e4ecee; --muted: #94a5ab; --line: #263740;
+    --sea: #5ab4d6; --dune: #d4b864; --other: #5d6c72; --gust: #f07a63; --good: #6cc48b; --bad: #ef7d70; --mid: #e3a65b;
+    --hero-bg: #082a39; --hero-fg: #e8f3f6; --hero-muted: #8fb3c1; --hero-dot: #1d4a5c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1519; --surface: #132027; --ink: #e4ecee; --muted: #94a5ab; --line: #263740;
+  --sea: #5ab4d6; --dune: #d4b864; --other: #5d6c72; --gust: #f07a63; --good: #6cc48b; --bad: #ef7d70; --mid: #e3a65b;
+  --hero-bg: #082a39; --hero-fg: #e8f3f6; --hero-muted: #8fb3c1; --hero-dot: #1d4a5c;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--text); font-size: 18px; line-height: 1.6; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; line-height: 1.1; }
+p { margin: 0; }
+.inner { max-width: 880px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 0.88em; }
+
+.hero { background: var(--hero-bg); color: var(--hero-fg); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem); padding-bottom: 3.2rem; }
+.hero .inner { display: grid; gap: 1.5rem; }
+.kicker { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hero-muted); }
+.hero h1 { font-size: clamp(2rem, 5.2vw, 3.5rem); font-weight: 800; letter-spacing: -0.02em; max-width: 19ch; }
+.hero h1 em { font-style: normal; color: var(--gust); }
+.hero .lede { font-size: 1.18rem; max-width: 56ch; }
+.grids { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: clamp(1.2rem, 5vw, 3.5rem); margin-top: 0.8rem; }
+.grid { display: grid; gap: 0.6rem; align-content: start; }
+.grid svg { width: 100%; height: auto; display: block; }
+.grid .big { font-family: var(--display); font-weight: 800; font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1; color: var(--gust); }
+.grid .who { font-family: var(--display); font-weight: 600; font-size: 1rem; line-height: 1.25; }
+.grid .who span { display: block; color: var(--hero-muted); font-weight: 400; font-size: 0.85rem; }
+.gridnote { color: var(--hero-muted); font-size: 0.92rem; max-width: 60ch; }
+.verdict { font-family: var(--display); font-size: 1.05rem; display: flex; flex-wrap: wrap; gap: 0.3rem 1.6rem; border-top: 1px solid color-mix(in srgb, var(--hero-fg) 20%, transparent); padding-top: 1rem; }
+.verdict b { font-weight: 600; }
+.verdict .w { color: #86dba6; } .verdict .e { color: #f2c47b; } .verdict .l { color: var(--gust); }
+
+main { padding-block: 3.5rem 4rem; }
+main > .inner { display: grid; gap: 4.5rem; }
+.chapter { display: grid; gap: 1.2rem; }
+.chapter .label { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.chapter h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -0.015em; max-width: 22ch; }
+.chapter > p { max-width: 62ch; }
+.pull { font-family: var(--display); font-size: clamp(1.2rem, 3vw, 1.55rem); font-weight: 600; line-height: 1.3; max-width: 34ch; border-left: 4px solid var(--sea); padding-left: 1rem; }
+.pull .num { font-size: 0.95em; }
+
+figure { margin: 0; display: grid; gap: 0.6rem; min-width: 0; }
+.ftitle { font-family: var(--display); font-weight: 600; font-size: 1.1rem; line-height: 1.3; margin-bottom: -0.2rem; }
+figcaption { font-size: 0.88rem; color: var(--muted); max-width: 70ch; font-style: italic; }
+.chart { background: var(--surface); border: 1px solid var(--line); padding: 1rem; overflow-x: auto; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; min-width: 520px; }
+.chart svg text { fill: var(--ink); font-family: var(--display); font-size: 13px; }
+.chart svg text.m { fill: var(--muted); }
+.chart svg text.mono { font-family: var(--mono); font-size: 11.5px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); background: var(--surface); }
+.seg button { font-family: var(--display); font-size: 0.9rem; padding: 0.4rem 0.9rem; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.seg button:focus-visible, summary:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+.key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-family: var(--display); font-size: 0.88rem; color: var(--muted); }
+.key i { display: inline-block; width: 11px; height: 11px; margin-right: 0.35rem; vertical-align: -1px; }
+
+.timetable { border-top: 2px solid var(--ink); }
+.slot { display: grid; grid-template-columns: minmax(7.5rem, 10rem) minmax(8rem, 11rem) 1fr; gap: 0.3rem 1.2rem; padding: 0.95rem 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.slot .mo { font-family: var(--display); font-weight: 600; }
+.slot .tm { font-family: var(--mono); font-size: 0.95rem; color: var(--sea); font-variant-numeric: tabular-nums; }
+.slot p { font-size: 0.95rem; color: var(--muted); }
+@media (max-width: 640px) { .slot { grid-template-columns: 1fr auto; } .slot p { grid-column: 1 / -1; } }
+
+.checks { border-top: 2px solid var(--ink); }
+.check { display: grid; grid-template-columns: 2rem 1fr; gap: 0.2rem 0.6rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
+.check .mark { font-family: var(--display); font-weight: 800; font-size: 1.15rem; line-height: 1.4; }
+.check .mark.ok { color: var(--good); } .check .mark.no { color: var(--bad); } .check .mark.half { color: var(--mid); }
+.check b { font-family: var(--display); font-weight: 600; }
+.check p { grid-column: 2; font-size: 0.95rem; color: var(--muted); max-width: 64ch; }
+
+details { border-top: 1px solid var(--line); padding-block: 0.3rem; }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 1.05rem; padding-block: 0.6rem; }
+details > div { display: grid; gap: 0.9rem; padding-block: 0.4rem 1.2rem; font-size: 0.95rem; }
+details ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; max-width: 70ch; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 0.85rem; font-family: var(--display); }
+th, td { text-align: left; padding: 0.45rem 0.65rem; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
+td.r, th.r { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+tr.k td:first-child { color: var(--sea); font-weight: 600; }
+tr.l td:first-child { color: var(--dune); font-weight: 600; }
+footer { color: var(--muted); font-size: 0.85rem; padding-bottom: 3rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .dot.on { animation: gust 0.5s ease-out both; }
+  @keyframes gust { from { opacity: 0.25; } to { opacity: 1; } }
+}
+</style>
+
+<header class="hero">
+  <div class="inner">
+    <div class="kicker">Kustweer, nagerekend · 30 jaar KNMI-uurmetingen</div>
+    <h1>Aan zee schijnt de zon vaker en regent het niet meer. <em>Wel waait het anderhalf keer zo hard.</em></h1>
+    <p class="lede">Den Haag is de enige van de vier grote steden die aan zee ligt, en kustweer heeft een slechte naam: grijs, nat, guur. Ik heb de drie KNMI-stations aan de kust (Hoek van Holland, Vlissingen en De Kooy bij Den Helder) uur voor uur vergeleken met zes stations landinwaarts, over 30 jaar.</p>
+    <div class="grids" id="grids"></div>
+    <p class="gridnote">Elke stip is één uur daglicht. Rood: windkracht 5 of meer. Gemiddelde over 1996-2025.</p>
+    <div class="verdict"><span><b class="w">Zon</b> 155 uur per jaar meer</span><span><b class="e">Regen</b> niet vaker</span><span><b class="l">Wind</b> drie keer zo vaak windkracht 5</span></div>
+  </div>
+</header>
+
+<main>
+<div class="inner">
+
+<section class="chapter" id="zon">
+  <div class="label">1 · Grijs?</div>
+  <h2>Juist niet. De kust krijgt meer zon dan het binnenland.</h2>
+  <p>De zee warmt in voorjaar en zomer trager op dan het land, waardoor er boven de kust minder stapelwolken ontstaan. De drie kuststations staan bovenaan. Gemiddeld scheelt het <span class="num">155</span> zonuren en <span class="num">10</span> grijze dagen per jaar, en dat was in elk van de 30 jaren zo.</p>
+  <figure>
+    <div class="ftitle">Zonuren en grijze dagen per jaar, per KNMI-station</div>
+    <div class="chart" id="ch-sun"></div>
+    <figcaption>Zonuren en grijze dagen (minder dan een uur zon) per jaar, gemiddeld 2015-2025. Eén blokje is tien grijze dagen.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="regen">
+  <div class="label">2 · Nat?</div>
+  <h2>Niet natter dan landinwaarts.</h2>
+  <p>Overdag is aan zee gemiddeld <span class="num">10,5%</span> van de uren nat, landinwaarts <span class="num">11,1%</span>. Dat verschil is te klein om de kust droger te noemen, en 's nachts is het gelijk. Overal regent het 's nachts iets vaker dan overdag; aan zee is dat verschil net wat groter.</p>
+  <figure>
+    <div class="ftitle">Aandeel uren met neerslag: overdag tegen 's nachts</div>
+    <div class="chart" id="ch-rain"></div>
+    <figcaption>Aandeel uren met neerslag, overdag en 's nachts, gemiddeld 1996-2025. Gemeten als neerslagduur, zodat een regenmeter die bij harde wind minder opvangt het beeld niet vertekent.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="wind">
+  <div class="label">3 · Guur?</div>
+  <h2>Ja. Dit is het echte verschil.</h2>
+  <p>Overdag waait het aan zee gemiddeld <span class="num">6,4</span> meter per seconde, landinwaarts <span class="num">4,4</span>. Dat is het verschil tussen windkracht 4 en 3. Belangrijker: aan zee staat in een op de drie lichte uren windkracht 5 of meer, landinwaarts in een op de tien.</p>
+  <figure>
+    <div class="ftitle">Gemiddelde windsnelheid overdag, per KNMI-station</div>
+    <div class="chart" id="ch-wind"></div>
+    <figcaption>Gemiddelde windsnelheid overdag op 10 meter hoogte, met de schaal van Beaufort. Voorschoten 2015-2025, de rest 1996-2025.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="uren">
+  <div class="label">4 · Optelsom</div>
+  <h2>Per saldo kun je aan zee minder uren lekker buiten zijn.</h2>
+  <p>Ik telde de uren die licht, droog en niet te koud of te warm zijn, met wind die je niet tegenhoudt. De strenge variant vraagt meer: helemaal droog (ook het uur erna), 8 tot 25 graden gevoelstemperatuur en hooguit windkracht 3, het weer voor een lange, rustige wandeling. De precieze regels staan onderaan.</p>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Soort uur">
+      <button type="button" id="d-std" aria-pressed="true" data-def="standaard">Ruim</button>
+      <button type="button" id="d-bug" aria-pressed="false" data-def="buggy">Streng</button>
+    </div>
+    <div class="key"><span><i style="background:var(--sea)"></i>aan zee</span><span><i style="background:var(--dune)"></i>Voorschoten, 11 km landinwaarts</span><span><i style="background:var(--other)"></i>landinwaarts</span></div>
+  </div>
+  <figure>
+    <div class="ftitle">Bruikbare buitenuren per jaar, per KNMI-station</div>
+    <div class="chart" id="ch-annual"></div>
+    <figcaption>Bruikbare uren per jaar, gemiddeld 2015-2025.</figcaption>
+  </figure>
+  <p class="pull">Aan zee ruim <span class="num">2.000</span> bruikbare uren per jaar, landinwaarts ruim <span class="num">2.600</span>. In alle 30 jaren deed elk kuststation het slechter dan elk station landinwaarts.</p>
+  <p>Het gat komt vrijwel helemaal van de wind: direct, en via de gevoelstemperatuur die bij wind lager uitvalt. Regen speelt nauwelijks mee. Wie wind niet erg vindt, ziet het verschil verdwijnen.</p>
+</section>
+
+<section class="chapter" id="denhaag">
+  <div class="label">5 · En Den Haag?</div>
+  <h2>Den Haag ligt precies op de overgang.</h2>
+  <p>Scheveningen, Kijkduin en de boulevard liggen in de kuststrook. Hoe ver het kustweer de stad in reikt, meet geen KNMI-station: Den Haag heeft er geen. Er is wel een aanwijzing. In Voorschoten, 11 kilometer landinwaarts, is de wind al bijna terug op het niveau van het binnenland, terwijl een groot deel van de extra zon blijft.</p>
+  <figure>
+    <div class="ftitle">Van zee naar binnenland: drie maatstaven naast elkaar</div>
+    <div class="chart" id="ch-gradient"></div>
+    <figcaption>Gemiddeld 2015-2025, de enige periode waarin Voorschoten meet. Aan zee: gemiddelde van drie stations; landinwaarts: gemiddelde van zes. Eén tussenstation is een aanwijzing, geen bewijs.</figcaption>
+  </figure>
+  <p>Voor wie in Den Haag woont, betekent dit waarschijnlijk: de zon van de kust krijg je grotendeels mee, de wind vooral als je naar zee gaat. Waait het op de boulevard, dan is het een paar kilometer landinwaarts vaak al een stuk rustiger.</p>
+</section>
+
+<section class="chapter" id="wanneer">
+  <div class="label">6 · Praktisch</div>
+  <h2>Wanneer ga je naar zee?</h2>
+  <div class="timetable">
+    <div class="slot"><span class="mo">mei tot september</span><span class="tm">hele dag</span><p>Het seizoen. Bij Hoek van Holland is er dan op ongeveer 6 van de 10 dagen een venster van twee uur dat aan de strenge eisen voldoet, in Voorschoten op 8 van de 10.</p></div>
+    <div class="slot"><span class="mo">zomer</span><span class="tm">06:00 tot 09:00<br>rond 21:00</span><p>Vroeg of laat. Midden op de dag daalt de kans aan zee, vermoedelijk door de zeewind en de warmte.</p></div>
+    <div class="slot"><span class="mo">maart, april</span><span class="tm">10:00 tot 14:00</span><p>Midden op de dag, want pas dan is het warm genoeg.</p></div>
+    <div class="slot"><span class="mo">oktober</span><span class="tm">17:00 tot 18:00</span><p>De late middag geeft de beste kans.</p></div>
+    <div class="slot"><span class="mo">november tot februari</span><span class="tm">11:00 tot 14:00</span><p>Bijna geen uur haalt de strenge eisen, vooral door de kou. Met warme kleding blijven rond het middaguur nog wat ruime buitenuren over.</p></div>
+  </div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Plek">
+      <button type="button" id="h-k" aria-pressed="true" data-hp="Den Haag">Aan zee</button>
+      <button type="button" id="h-l" aria-pressed="false" data-hp="Voorschoten">11 km landinwaarts</button>
+    </div>
+    <div class="seg" role="group" aria-label="Soort uur heatmap">
+      <button type="button" id="h-b" aria-pressed="true" data-hd="buggy">Streng</button>
+      <button type="button" id="h-s" aria-pressed="false" data-hd="standaard">Ruim</button>
+    </div>
+  </div>
+  <figure>
+    <div class="ftitle">Kans op een geschikt uur, per maand en klokuur</div>
+    <div class="chart" id="ch-heat"></div>
+    <figcaption>Kans (%) dat een uur geschikt is, per maand en klokuur. Hoe donkerder, hoe beter. Rechts: de kans op een venster van twee uur op een willekeurige dag. Aan zee is Hoek van Holland (1996-2025), landinwaarts is Voorschoten (2015-2025). De tijden hierboven gaan uit van aan zee, strenge variant.</figcaption>
+  </figure>
+</section>
+
+<section class="chapter" id="zeker">
+  <div class="label">7 · Hoe zeker is dit?</div>
+  <h2>Ik heb geprobeerd de conclusies onderuit te halen.</h2>
+  <p>Twee ideeën hielden geen stand. Wat overblijft, kwam elk jaar en bij elk kuststation terug.</p>
+  <div class="checks">
+    <div class="check"><div class="mark no">✕</div><b>"Den Haag heeft het slechtste weer van Nederland"</b><p>Mijn eerste versie gebruikte Hoek van Holland als Den Haag. Dat houdt geen stand: Voorschoten en Rotterdam Airport liggen even dichtbij en scoren veel beter. Daarom gaat dit stuk over de kust, niet over de stad.</p></div>
+    <div class="check"><div class="mark no">✕</div><b>"Aan zee is het droger"</b><p>Overdag is het aan zee 0,7 procentpunt minder vaak nat, maar 's nachts is het gelijk. Te klein om te claimen.</p></div>
+    <div class="check"><div class="mark ok">✓</div><b>Geldt het voor de hele kust, of voor één station?</b><p>Voor alle drie. In elk van de 30 jaren had elk kuststation minder bruikbare uren en meer wind dan elk station landinwaarts.</p></div>
+    <div class="check"><div class="mark ok">✓</div><b>Toeval tussen jaren</b><p>Het verschil in bruikbare uren ligt met 95% zekerheid tussen 557 en 611 uur per jaar; bij zon tussen 140 en 170 uur.</p></div>
+    <div class="check"><div class="mark half">~</div><b>Andere grenzen voor wind, regen en temperatuur</b><p>Bij 606 van de 720 combinaties heeft de kust minder bruikbare uren, en bij alle combinaties waarin wind meetelt. Laat je wind helemaal weg, dan is de kust even goed als het binnenland.</p></div>
+    <div class="check"><div class="mark ok">✓</div><b>Verplaatste meetmasten</b><p>Windmasten in Hoek van Holland, De Kooy, Rotterdam, Schiphol en Beek zijn in deze periode verplaatst. Het patroon is elk jaar hetzelfde, dus geen enkele verhuizing verklaart het.</p></div>
+    <div class="check"><div class="mark ok">✓</div><b>Klimaatverandering</b><p>Overal kwamen er in 2011-2025 buitenuren bij ten opzichte van 1996-2010. De kuststations bleven in beide periodes onderaan.</p></div>
+    <div class="check"><div class="mark ok">✓</div><b>Gaten in de data</b><p>Minder dan 0,1% van de uren ontbreekt. Op drie manieren behandeld: dezelfde uitkomst.</p></div>
+  </div>
+</section>
+
+<section class="chapter" id="lettertjes">
+  <div class="label">Kleine lettertjes</div>
+  <div>
+  <details>
+    <summary>Wat telt precies als bruikbaar uur?</summary>
+    <div>
+      <div class="tablewrap"><table>
+        <thead><tr><th></th><th>Ruim</th><th>Streng</th></tr></thead>
+        <tbody>
+          <tr><td>Licht</td><td>zon boven de horizon</td><td>idem</td></tr>
+          <tr><td>Neerslag</td><td>minder dan 0,05 mm, hooguit 6 minuten</td><td>helemaal droog, ook het uur erna</td></tr>
+          <tr><td>Gevoelstemperatuur</td><td>5 tot 28 °C</td><td>8 tot 25 °C</td></tr>
+          <tr><td>Wind (uurgemiddelde)</td><td>onder 8 m/s (tot en met Bft 4)</td><td>onder 5,5 m/s (tot en met Bft 3), stoten onder 12 m/s</td></tr>
+        </tbody>
+      </table></div>
+      <p>Gevoelstemperatuur volgens Steadman: luchttemperatuur gecorrigeerd voor wind en vocht. Uren met ontbrekende data worden binnen de maand naar rato opgeschaald.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Welke stations?</summary>
+    <div>
+      <p>Aan zee: Hoek van Holland (pier aan de Maasmond), Vlissingen en De Kooy (Den Helder). Landinwaarts: Rotterdam Airport, De Bilt, Schiphol, Eindhoven, Maastricht-Beek en Eelde. Tussenstation: Voorschoten, 11 km landinwaarts, meet sinds juli 2014. Alle stations staan buiten de bebouwing, de meeste op een vliegveld, en meten wind op 10 meter hoogte in open terrein.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Bruikbare uren per maand en per station</summary>
+    <div>
+      <div class="controls"><div class="seg" role="group" aria-label="Soort uur tabel"><button type="button" id="t-std" aria-pressed="true" data-tb="standaard">Ruim</button><button type="button" id="t-bug" aria-pressed="false" data-tb="buggy">Streng</button></div></div>
+      <div class="tablewrap" id="tb-monthly"></div>
+      <p>Gemiddeld 2015-2025.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Statistiek bij de toetsen</summary>
+    <div>
+      <ul>
+        <li>Groepsverschil aan zee min landinwaarts, 1996-2025, bootstrap over jaren (5.000 trekkingen, 95%-interval). Bruikbare uren ruim: -585 (-611 tot -557). Streng: -511 (-533 tot -488). Zonuren: +155 (+140 tot +170). Grijze dagen: -10 (-11 tot -9). Wind overdag: +1,9 m/s. Natte uren overdag: -0,7 procentpunt (-0,8 tot -0,5); 's nachts: 0,0.</li>
+        <li>Volledige scheiding (elk kuststation slechter dan elk binnenlandstation): bruikbare uren 30 van 30 jaren, wind 30 van 30, zonuren 28 van 30.</li>
+        <li>Gevoeligheid: ondergrens gevoelstemperatuur 0 tot 10 °C, bovengrens 25 tot 32 °C, wind 5,5 / 8 / 10,8 m/s of geen, drie regendefinities, gevoels- of luchttemperatuur, daglicht vanaf zonsopkomst of schemering.</li>
+        <li>Zonuren zakken rond 2000 bij Hoek van Holland en Vlissingen (breuktoets). De volgorde blijft vóór en na gelijk.</li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary>Beperkingen</summary>
+    <div>
+      <ul>
+        <li>Den Haag heeft geen KNMI-station. Wat de kust en Voorschoten laten zien, geldt voor de kuststrook en de polder, niet aantoonbaar voor de Haagse straten.</li>
+        <li>Wind op 10 meter in open terrein is meer dan je in een straat of park voelt. De aantallen uren zijn daarom een ondergrens; het verschil tussen kust en binnenland blijft.</li>
+        <li>Voorschoten meet pas sinds 2014. Het beeld van de overgang rust op één station en tien jaar.</li>
+        <li>KNMI-uurdata zijn niet gecorrigeerd voor stationswijzigingen. De vergelijking tussen periodes is alleen een check op de volgorde, geen klimaattrend.</li>
+      </ul>
+    </div>
+  </details>
+  <details>
+    <summary>Bronnen</summary>
+    <div>
+      <p>KNMI-uurgegevens (open data) van 11 stations, opgehaald 27 november 2026. Stationswijzigingen uit KNMI-rapporten WR-26-01, TR-26-04 en TR-394 en het KNMI-logboek. Scripts en volledige bronnenlijst in de projectmap (<code>scripts/</code>, <code>data/SOURCES.md</code>).</p>
+    </div>
+  </details>
+  </div>
+</section>
+
+</div>
+</main>
+<footer><div class="inner">Rapport 27 november 2026 · eigen analyse op openbare KNMI-data.</div></footer>
+
+<script id="data" type="application/json">{"standaard": {"annual_2015": {"Voorschoten": 2616.0, "Den Helder": 2319.0, "Amsterdam": 2465.0, "Utrecht": 2900.0, "Groningen": 2633.0, "Vlissingen": 2150.0, "Rotterdam": 2676.0, "Eindhoven": 2812.0, "Maastricht": 2760.0, "Den Haag kust": 1863.0}, "monthly_2015": {"Voorschoten": [8.7, 33.7, 96.2, 219.2, 375.4, 428.7, 408.4, 373.0, 296.3, 229.2, 98.0, 38.9], "Den Helder": [3.9, 17.3, 58.3, 172.4, 353.5, 409.5, 382.6, 339.8, 277.7, 200.4, 79.5, 24.3], "Amsterdam": [6.6, 29.9, 96.5, 212.6, 360.5, 420.1, 374.8, 341.1, 286.2, 215.6, 89.3, 31.7], "Utrecht": [18.8, 53.2, 135.5, 259.4, 406.5, 455.8, 425.7, 383.8, 321.9, 262.5, 124.4, 52.5], "Groningen": [4.6, 31.2, 95.4, 203.3, 387.7, 444.2, 420.8, 384.2, 310.2, 237.2, 86.7, 27.1], "Vlissingen": [1.9, 15.4, 71.5, 192.5, 336.9, 354.8, 343.8, 306.4, 254.5, 185.5, 69.5, 17.2], "Rotterdam": [8.9, 40.3, 113.2, 241.5, 389.5, 427.6, 403.2, 368.3, 302.0, 236.6, 104.5, 40.1], "Eindhoven": [15.7, 51.5, 138.5, 257.0, 399.3, 433.5, 413.2, 367.9, 317.7, 257.5, 113.6, 46.4], "Maastricht": [12.0, 47.5, 131.8, 250.3, 394.3, 428.8, 412.6, 371.6, 318.5, 249.5, 104.7, 38.8], "Den Haag kust": [2.6, 20.7, 69.5, 161.8, 266.4, 305.0, 313.4, 272.8, 225.8, 151.1, 57.3, 16.7]}, "annual_1996": {"Den Helder": 2219.0, "Amsterdam": 2389.0, "Utrecht": 2834.0, "Groningen": 2531.0, "Vlissingen": 2103.0, "Den Haag": 1782.0, "Rotterdam": 2594.0, "Eindhoven": 2738.0, "Maastricht": 2631.0}, "shap_vs": {"Rotterdam": {"rain": 9.0, "temp": -33.0, "wind": -47.0, "daglicht": 1.0, "totaal": -70.0}, "Utrecht": {"rain": 47.0, "temp": -25.0, "wind": -310.0, "daglicht": -6.0, "totaal": -294.0}, "Amsterdam": {"rain": -14.0, "temp": 2.0, "wind": 158.0, "daglicht": -6.0, "totaal": 141.0}, "Eindhoven": {"rain": -4.0, "temp": 7.0, "wind": -209.0, "daglicht": -1.0, "totaal": -206.0}, "Maastricht": {"rain": -6.0, "temp": 68.0, "wind": -217.0, "daglicht": 0.0, "totaal": -155.0}, "Groningen": {"rain": 24.0, "temp": 107.0, "wind": -147.0, "daglicht": -10.0, "totaal": -27.0}, "Vlissingen": {"rain": -86.0, "temp": 11.0, "wind": 543.0, "daglicht": -13.0, "totaal": 456.0}, "Den Helder": {"rain": -46.0, "temp": 60.0, "wind": 281.0, "daglicht": -8.0, "totaal": 287.0}}, "shap_hvh": {"Rotterdam": {"rain": 99.0, "temp": 5.0, "wind": -912.0, "daglicht": -3.0, "totaal": -811.0}, "Utrecht": {"rain": 147.0, "temp": 6.0, "wind": -1193.0, "daglicht": -11.0, "totaal": -1052.0}, "Amsterdam": {"rain": 84.0, "temp": 27.0, "wind": -708.0, "daglicht": -10.0, "totaal": -607.0}, "Eindhoven": {"rain": 100.0, "temp": 36.0, "wind": -1086.0, "daglicht": -5.0, "totaal": -956.0}, "Maastricht": {"rain": 96.0, "temp": 92.0, "wind": -1033.0, "daglicht": -4.0, "totaal": -849.0}, "Groningen": {"rain": 129.0, "temp": 141.0, "wind": -1004.0, "daglicht": -15.0, "totaal": -749.0}, "Vlissingen": {"rain": 17.0, "temp": 41.0, "wind": -362.0, "daglicht": -17.0, "totaal": -321.0}, "Den Helder": {"rain": 47.0, "temp": 91.0, "wind": -562.0, "daglicht": -13.0, "totaal": -437.0}}, "fail_vs": {"Voorschoten": {"rain": 11.0, "temp": 30.1, "wind": 13.5}, "Den Helder": {"rain": 10.5, "temp": 32.7, "wind": 22.2}, "Amsterdam": {"rain": 11.1, "temp": 30.1, "wind": 18.0}, "Utrecht": {"rain": 11.1, "temp": 26.0, "wind": 2.8}, "Groningen": {"rain": 11.5, "temp": 30.7, "wind": 8.6}, "Vlissingen": {"rain": 10.0, "temp": 33.3, "wind": 30.4}, "Rotterdam": {"rain": 11.1, "temp": 28.0, "wind": 11.6}, "Eindhoven": {"rain": 10.2, "temp": 27.4, "wind": 6.1}, "Maastricht": {"rain": 10.2, "temp": 29.1, "wind": 6.0}}, "fail_hvh": {"Den Helder": {"rain": 10.6, "temp": 34.7, "wind": 23.8}, "Amsterdam": {"rain": 11.2, "temp": 31.7, "wind": 18.8}, "Utrecht": {"rain": 11.4, "temp": 27.5, "wind": 2.9}, "Groningen": {"rain": 11.8, "temp": 32.6, "wind": 9.6}, "Vlissingen": {"rain": 10.2, "temp": 34.7, "wind": 30.0}, "Den Haag": {"rain": 10.6, "temp": 36.6, "wind": 41.5}, "Rotterdam": {"rain": 11.1, "temp": 29.9, "wind": 12.5}, "Eindhoven": {"rain": 10.5, "temp": 28.8, "wind": 6.3}, "Maastricht": {"rain": 10.7, "temp": 31.0, "wind": 8.3}}, "seasons_vs": {"winter": {"Voorschoten": 81.0, "Den Helder": 45.0, "Amsterdam": 68.0, "Utrecht": 125.0, "Groningen": 63.0, "Vlissingen": 34.0, "Rotterdam": 89.0, "Eindhoven": 114.0, "Maastricht": 98.0}, "lente": {"Voorschoten": 691.0, "Den Helder": 584.0, "Amsterdam": 670.0, "Utrecht": 801.0, "Groningen": 686.0, "Vlissingen": 601.0, "Rotterdam": 744.0, "Eindhoven": 795.0, "Maastricht": 776.0}, "zomer": {"Voorschoten": 1210.0, "Den Helder": 1132.0, "Amsterdam": 1136.0, "Utrecht": 1265.0, "Groningen": 1249.0, "Vlissingen": 1005.0, "Rotterdam": 1199.0, "Eindhoven": 1215.0, "Maastricht": 1213.0}, "herfst": {"Voorschoten": 623.0, "Den Helder": 558.0, "Amsterdam": 591.0, "Utrecht": 709.0, "Groningen": 634.0, "Vlissingen": 510.0, "Rotterdam": 643.0, "Eindhoven": 689.0, "Maastricht": 673.0}}, "seasons_hvh": {"winter": {"Den Helder": 45.0, "Amsterdam": 68.0, "Utrecht": 125.0, "Groningen": 63.0, "Vlissingen": 34.0, "Den Haag": 40.0, "Rotterdam": 89.0, "Eindhoven": 114.0, "Maastricht": 98.0}, "lente": {"Den Helder": 584.0, "Amsterdam": 670.0, "Utrecht": 801.0, "Groningen": 686.0, "Vlissingen": 601.0, "Den Haag": 498.0, "Rotterdam": 744.0, "Eindhoven": 795.0, "Maastricht": 776.0}, "zomer": {"Den Helder": 1132.0, "Amsterdam": 1136.0, "Utrecht": 1265.0, "Groningen": 1249.0, "Vlissingen": 1005.0, "Den Haag": 891.0, "Rotterdam": 1199.0, "Eindhoven": 1215.0, "Maastricht": 1213.0}, "herfst": {"Den Helder": 558.0, "Amsterdam": 591.0, "Utrecht": 709.0, "Groningen": 634.0, "Vlissingen": 510.0, "Den Haag": 434.0, "Rotterdam": 643.0, "Eindhoven": 689.0, "Maastricht": 673.0}}, "rank": {"hvh_1996": 9, "hvh_2015": 9, "vs_2015": 6, "vk_1996_2015": 6}}, "buggy": {"annual_2015": {"Voorschoten": 1503.0, "Den Helder": 1288.0, "Amsterdam": 1371.0, "Utrecht": 1911.0, "Groningen": 1594.0, "Vlissingen": 1128.0, "Rotterdam": 1624.0, "Eindhoven": 1757.0, "Maastricht": 1761.0, "Den Haag kust": 939.0}, "monthly_2015": {"Voorschoten": [0.6, 10.2, 32.5, 96.5, 220.5, 284.4, 252.8, 237.2, 201.9, 125.2, 31.5, 3.5], "Den Helder": [0.0, 4.7, 16.8, 65.1, 184.2, 267.2, 243.9, 213.4, 173.9, 96.5, 22.0, 0.5], "Amsterdam": [0.2, 9.5, 32.4, 93.5, 203.3, 272.2, 232.5, 210.5, 184.4, 105.4, 24.5, 2.3], "Utrecht": [2.1, 15.3, 53.6, 133.1, 287.1, 352.7, 320.9, 281.8, 243.7, 167.9, 43.6, 8.8], "Groningen": [1.1, 9.0, 36.1, 91.1, 229.2, 310.5, 285.2, 255.6, 220.2, 127.9, 26.7, 1.3], "Vlissingen": [0.0, 3.6, 23.0, 79.8, 169.4, 207.7, 203.6, 175.5, 153.1, 90.1, 21.5, 0.7], "Rotterdam": [0.5, 11.9, 41.5, 115.0, 246.6, 305.0, 280.7, 245.4, 209.1, 132.4, 32.7, 2.7], "Eindhoven": [2.1, 17.2, 63.9, 137.6, 260.7, 308.4, 284.4, 253.7, 227.0, 158.0, 36.7, 7.6], "Maastricht": [1.5, 15.7, 62.5, 136.2, 251.9, 310.5, 305.8, 260.9, 228.1, 148.3, 33.2, 6.2], "Den Haag kust": [0.0, 5.5, 21.5, 64.3, 138.8, 170.3, 176.0, 153.7, 121.2, 68.5, 18.0, 1.1]}, "annual_1996": {"Den Helder": 1205.0, "Amsterdam": 1318.0, "Utrecht": 1826.0, "Groningen": 1488.0, "Vlissingen": 1116.0, "Den Haag": 902.0, "Rotterdam": 1558.0, "Eindhoven": 1685.0, "Maastricht": 1634.0}, "shap_vs": {"Rotterdam": {"rain": 11.0, "temp": 3.0, "wind": -142.0, "daglicht": 1.0, "totaal": -127.0}, "Utrecht": {"rain": 129.0, "temp": 92.0, "wind": -628.0, "daglicht": -6.0, "totaal": -414.0}, "Amsterdam": {"rain": -18.0, "temp": -11.0, "wind": 161.0, "daglicht": -6.0, "totaal": 126.0}, "Eindhoven": {"rain": 44.0, "temp": 105.0, "wind": -408.0, "daglicht": -1.0, "totaal": -261.0}, "Maastricht": {"rain": 12.0, "temp": 150.0, "wind": -426.0, "daglicht": 0.0, "totaal": -264.0}, "Groningen": {"rain": 67.0, "temp": 132.0, "wind": -286.0, "daglicht": -10.0, "totaal": -97.0}, "Vlissingen": {"rain": -108.0, "temp": -40.0, "wind": 530.0, "daglicht": -13.0, "totaal": 369.0}, "Den Helder": {"rain": -75.0, "temp": 12.0, "wind": 280.0, "daglicht": -8.0, "totaal": 209.0}}, "shap_hvh": {"Rotterdam": {"rain": 276.0, "temp": 53.0, "wind": -981.0, "daglicht": -3.0, "totaal": -656.0}, "Utrecht": {"rain": 416.0, "temp": 133.0, "wind": -1463.0, "daglicht": -11.0, "totaal": -924.0}, "Amsterdam": {"rain": 245.0, "temp": 35.0, "wind": -686.0, "daglicht": -10.0, "totaal": -416.0}, "Eindhoven": {"rain": 300.0, "temp": 147.0, "wind": -1225.0, "daglicht": -5.0, "totaal": -783.0}, "Maastricht": {"rain": 289.0, "temp": 169.0, "wind": -1187.0, "daglicht": -4.0, "totaal": -732.0}, "Groningen": {"rain": 336.0, "temp": 170.0, "wind": -1077.0, "daglicht": -15.0, "totaal": -586.0}, "Vlissingen": {"rain": 148.0, "temp": 14.0, "wind": -358.0, "daglicht": -17.0, "totaal": -214.0}, "Den Helder": {"rain": 184.0, "temp": 67.0, "wind": -542.0, "daglicht": -13.0, "totaal": -303.0}}, "fail_vs": {"Voorschoten": {"rain": 23.8, "temp": 43.1, "wind": 36.3}, "Den Helder": {"rain": 22.9, "temp": 45.2, "wind": 45.9}, "Amsterdam": {"rain": 24.4, "temp": 43.1, "wind": 41.5}, "Utrecht": {"rain": 24.8, "temp": 39.8, "wind": 15.0}, "Groningen": {"rain": 25.2, "temp": 43.7, "wind": 27.2}, "Vlissingen": {"rain": 22.7, "temp": 45.7, "wind": 54.2}, "Rotterdam": {"rain": 23.6, "temp": 41.1, "wind": 31.5}, "Eindhoven": {"rain": 23.5, "temp": 41.2, "wind": 22.2}, "Maastricht": {"rain": 22.2, "temp": 42.6, "wind": 21.7}}, "fail_hvh": {"Den Helder": {"rain": 24.0, "temp": 47.1, "wind": 48.0}, "Amsterdam": {"rain": 25.4, "temp": 44.5, "wind": 42.6}, "Utrecht": {"rain": 26.4, "temp": 40.8, "wind": 15.9}, "Groningen": {"rain": 26.5, "temp": 45.1, "wind": 29.9}, "Vlissingen": {"rain": 23.5, "temp": 47.1, "wind": 54.0}, "Den Haag": {"rain": 19.0, "temp": 49.2, "wind": 64.9}, "Rotterdam": {"rain": 24.8, "temp": 42.5, "wind": 32.7}, "Eindhoven": {"rain": 24.3, "temp": 42.2, "wind": 23.7}, "Maastricht": {"rain": 24.3, "temp": 43.9, "wind": 25.5}}, "seasons_vs": {"winter": {"Voorschoten": 14.0, "Den Helder": 5.0, "Amsterdam": 12.0, "Utrecht": 26.0, "Groningen": 11.0, "Vlissingen": 4.0, "Rotterdam": 15.0, "Eindhoven": 27.0, "Maastricht": 23.0}, "lente": {"Voorschoten": 349.0, "Den Helder": 266.0, "Amsterdam": 329.0, "Utrecht": 474.0, "Groningen": 356.0, "Vlissingen": 272.0, "Rotterdam": 403.0, "Eindhoven": 462.0, "Maastricht": 451.0}, "zomer": {"Voorschoten": 774.0, "Den Helder": 724.0, "Amsterdam": 715.0, "Utrecht": 955.0, "Groningen": 851.0, "Vlissingen": 587.0, "Rotterdam": 831.0, "Eindhoven": 846.0, "Maastricht": 877.0}, "herfst": {"Voorschoten": 359.0, "Den Helder": 292.0, "Amsterdam": 314.0, "Utrecht": 455.0, "Groningen": 375.0, "Vlissingen": 265.0, "Rotterdam": 374.0, "Eindhoven": 422.0, "Maastricht": 410.0}}, "seasons_hvh": {"winter": {"Den Helder": 5.0, "Amsterdam": 12.0, "Utrecht": 26.0, "Groningen": 11.0, "Vlissingen": 4.0, "Den Haag": 7.0, "Rotterdam": 15.0, "Eindhoven": 27.0, "Maastricht": 23.0}, "lente": {"Den Helder": 266.0, "Amsterdam": 329.0, "Utrecht": 474.0, "Groningen": 356.0, "Vlissingen": 272.0, "Den Haag": 225.0, "Rotterdam": 403.0, "Eindhoven": 462.0, "Maastricht": 451.0}, "zomer": {"Den Helder": 724.0, "Amsterdam": 715.0, "Utrecht": 955.0, "Groningen": 851.0, "Vlissingen": 587.0, "Den Haag": 500.0, "Rotterdam": 831.0, "Eindhoven": 846.0, "Maastricht": 877.0}, "herfst": {"Den Helder": 292.0, "Amsterdam": 314.0, "Utrecht": 455.0, "Groningen": 375.0, "Vlissingen": 265.0, "Den Haag": 208.0, "Rotterdam": 374.0, "Eindhoven": 422.0, "Maastricht": 410.0}}, "rank": {"hvh_1996": 9, "hvh_2015": 9, "vs_2015": 6, "vk_1996_2015": 6}}, "daylight": [248.0, 276.0, 363.0, 412.0, 474.0, 507.0, 495.0, 447.0, 376.0, 325.0, 264.0, 217.0], "proxy": {"standaard": {"Den Haag 1996-2025": {"rank": 9, "hours": 1782, "median_others": 2562, "years": 30, "best_other": "Utrecht", "worst_other": "Vlissingen", "worst_other_hours": 2103}, "Den Haag 1996-2015": {"rank": 9, "hours": 1730, "median_others": 2510, "years": 20, "best_other": "Utrecht", "worst_other": "Vlissingen", "worst_other_hours": 2074}, "Valkenburg 1996-2015": {"rank": 6, "hours": 2354, "median_others": 2510, "years": 20, "best_other": "Utrecht", "worst_other": "Vlissingen", "worst_other_hours": 2074}, "Den Haag 2015-2025": {"rank": 9, "hours": 1863, "median_others": 2654, "years": 11, "best_other": "Utrecht", "worst_other": "Vlissingen", "worst_other_hours": 2150}, "Voorschoten 2015-2025": {"rank": 6, "hours": 2616, "median_others": 2670, "years": 10, "best_other": "Utrecht", "worst_other": "Vlissingen", "worst_other_hours": 2160}, "zonder windcriterium Den Haag 1996-2025": {"rank": 9, "hours": 2570, "median_others": 2746, "years": 30}, "zonder windcriterium Valkenburg 1996-2015": {"rank": 6, "hours": 2680, "median_others": 2703, "years": 20}, "zonder windcriterium Voorschoten 2015-2025": {"rank": 5, "hours": 2829, "median_others": 2831, "years": 10}}, "buggy": {"Den Haag 1996-2025": {"rank": 9, "hours": 902, "median_others": 1523, "years": 30, "best_other": "Utrecht", "worst_other": "Vlissingen", "worst_other_hours": 1116}, "Den Haag 1996-2015": {"rank": 9, "hours": 873, "median_others": 1471, "years": 20, "best_other": "Utrecht", "worst_other": "Vlissingen", "worst_other_hours": 1105}, "Valkenburg 1996-2015": {"rank": 6, "hours": 1334, "median_others": 1471, "years": 20, "best_other": "Utrecht", "worst_other": "Vlissingen", "worst_other_hours": 1105}, "Den Haag 2015-2025": {"rank": 9, "hours": 939, "median_others": 1609, "years": 11, "best_other": "Utrecht", "worst_other": "Vlissingen", "worst_other_hours": 1128}, "Voorschoten 2015-2025": {"rank": 6, "hours": 1503, "median_others": 1622, "years": 10, "best_other": "Utrecht", "worst_other": "Vlissingen", "worst_other_hours": 1135}, "zonder windcriterium Den Haag 1996-2025": {"rank": 5, "hours": 1935, "median_others": 1949, "years": 30}, "zonder windcriterium Valkenburg 1996-2015": {"rank": 4, "hours": 1934, "median_others": 1903, "years": 20}, "zonder windcriterium Voorschoten 2015-2025": {"rank": 5, "hours": 2045, "median_others": 2036, "years": 10}}}, "bootstrap": {"standaard Den Haag 1996-2025": {"rank_dist": {"9": 100.0}, "diff_ci": {"Rotterdam": [-842, -778], "Utrecht": [-1087, -1012], "Amsterdam": [-636, -576], "Eindhoven": [-994, -913], "Maastricht": [-888, -805], "Groningen": [-785, -709], "Vlissingen": [-349, -295], "Den Helder": [-471, -400]}, "years": 30, "yearly_rank_counts": {"9": 30}, "dh_year_min": 1454, "dh_year_max": 2130}, "standaard Voorschoten 2015-2025": {"rank_dist": {"5": 0.3, "6": 99.7}, "diff_ci": {"Rotterdam": [-111, -49], "Utrecht": [-332, -249], "Amsterdam": [106, 158], "Eindhoven": [-241, -164], "Maastricht": [-181, -108], "Groningen": [-52, -9], "Vlissingen": [420, 495], "Den Helder": [239, 321]}, "years": 10, "yearly_rank_counts": {"5": 1, "6": 9}, "dh_year_min": 2462, "dh_year_max": 2852}, "standaard Valkenburg 1996-2015": {"rank_dist": {"6": 64.0, "7": 36.0}, "diff_ci": {"Rotterdam": [-222, -163], "Utrecht": [-475, -412], "Amsterdam": [-25, 40], "Eindhoven": [-374, -310], "Maastricht": [-238, -174], "Groningen": [-150, -87], "Vlissingen": [235, 326], "Den Helder": [158, 236]}, "years": 20, "yearly_rank_counts": {"5": 1, "6": 10, "7": 9}, "dh_year_min": 2094, "dh_year_max": 2651}, "buggy Den Haag 1996-2025": {"rank_dist": {"9": 100.0}, "diff_ci": {"Rotterdam": [-691, -622], "Utrecht": [-960, -890], "Amsterdam": [-444, -390], "Eindhoven": [-820, -749], "Maastricht": [-779, -688], "Groningen": [-622, -551], "Vlissingen": [-241, -187], "Den Helder": [-339, -269]}, "years": 30, "yearly_rank_counts": {"9": 30}, "dh_year_min": 635, "dh_year_max": 1141}, "buggy Voorschoten 2015-2025": {"rank_dist": {"6": 100.0}, "diff_ci": {"Rotterdam": [-164, -102], "Utrecht": [-472, -372], "Amsterdam": [92, 150], "Eindhoven": [-322, -213], "Maastricht": [-313, -215], "Groningen": [-129, -69], "Vlissingen": [336, 400], "Den Helder": [160, 249]}, "years": 10, "yearly_rank_counts": {"5": 1, "6": 9}, "dh_year_min": 1321, "dh_year_max": 1731}, "buggy Valkenburg 1996-2015": {"rank_dist": {"6": 100.0, "7": 0.0}, "diff_ci": {"Rotterdam": [-218, -142], "Utrecht": [-478, -410], "Amsterdam": [17, 82], "Eindhoven": [-341, -275], "Maastricht": [-268, -189], "Groningen": [-128, -57], "Vlissingen": [188, 272], "Den Helder": [143, 223]}, "years": 20, "yearly_rank_counts": {"4": 1, "5": 1, "6": 13, "7": 5}, "dh_year_min": 1076, "dh_year_max": 1717}}, "climate": {"standaard 1996-2010": {"rank": 9, "hours": {"Den Haag": 1742, "Rotterdam": 2529, "Utrecht": 2780, "Amsterdam": 2339, "Eindhoven": 2669, "Maastricht": 2531, "Groningen": 2451, "Vlissingen": 2075, "Den Helder": 2156}}, "standaard 2011-2025": {"rank": 9, "hours": {"Den Haag": 1822, "Rotterdam": 2658, "Utrecht": 2888, "Amsterdam": 2440, "Eindhoven": 2806, "Maastricht": 2731, "Groningen": 2610, "Vlissingen": 2130, "Den Helder": 2281}}, "buggy 1996-2010": {"rank": 9, "hours": {"Den Haag": 882, "Rotterdam": 1508, "Utrecht": 1760, "Amsterdam": 1275, "Eindhoven": 1628, "Maastricht": 1527, "Groningen": 1399, "Vlissingen": 1102, "Den Helder": 1144}}, "buggy 2011-2025": {"rank": 9, "hours": {"Den Haag": 922, "Rotterdam": 1607, "Utrecht": 1893, "Amsterdam": 1361, "Eindhoven": 1743, "Maastricht": 1742, "Groningen": 1577, "Vlissingen": 1130, "Den Helder": 1266}}, "fail_share": {"Den Helder 1996-2010": {"rain": 10.8, "temp": 36.1, "wind": 24.9}, "Den Helder 2011-2025": {"rain": 10.4, "temp": 33.3, "wind": 22.8}, "Amsterdam 1996-2010": {"rain": 11.4, "temp": 33.0, "wind": 19.2}, "Amsterdam 2011-2025": {"rain": 11.1, "temp": 30.4, "wind": 18.3}, "Utrecht 1996-2010": {"rain": 11.6, "temp": 28.7, "wind": 3.0}, "Utrecht 2011-2025": {"rain": 11.1, "temp": 26.2, "wind": 2.8}, "Groningen 1996-2010": {"rain": 12.4, "temp": 34.1, "wind": 10.4}, "Groningen 2011-2025": {"rain": 11.3, "temp": 31.0, "wind": 8.9}, "Vlissingen 1996-2010": {"rain": 10.4, "temp": 35.8, "wind": 29.4}, "Vlissingen 2011-2025": {"rain": 10.1, "temp": 33.7, "wind": 30.5}, "Den Haag 1996-2010": {"rain": 10.7, "temp": 37.8, "wind": 41.9}, "Den Haag 2011-2025": {"rain": 10.4, "temp": 35.4, "wind": 41.0}, "Rotterdam 1996-2010": {"rain": 11.2, "temp": 31.4, "wind": 13.1}, "Rotterdam 2011-2025": {"rain": 11.1, "temp": 28.3, "wind": 11.8}, "Eindhoven 1996-2010": {"rain": 10.7, "temp": 30.3, "wind": 6.8}, "Eindhoven 2011-2025": {"rain": 10.3, "temp": 27.3, "wind": 5.9}, "Maastricht 1996-2010": {"rain": 11.2, "temp": 32.5, "wind": 9.9}, "Maastricht 2011-2025": {"rain": 10.3, "temp": 29.4, "wind": 6.7}}}, "missing": {"opschalen": {"Den Haag": 1782, "Rotterdam": 2594, "Utrecht": 2834, "Amsterdam": 2389, "Eindhoven": 2738, "Maastricht": 2631, "Groningen": 2531, "Vlissingen": 2103, "Den Helder": 2219}, "ontbrekend_is_onbruikbaar": {"Den Haag": 1782, "Rotterdam": 2594, "Utrecht": 2834, "Amsterdam": 2389, "Eindhoven": 2738, "Maastricht": 2631, "Groningen": 2531, "Vlissingen": 2103, "Den Helder": 2219}, "gemeenschappelijk_masker": {"Den Haag": 1782, "Rotterdam": 2593, "Utrecht": 2833, "Amsterdam": 2389, "Eindhoven": 2737, "Maastricht": 2630, "Groningen": 2530, "Vlissingen": 2102, "Den Helder": 2218}, "share_hours_dropped_by_mask": 0.02, "ranks": {"opschalen": 9, "ontbrekend_is_onbruikbaar": 9, "gemeenschappelijk_masker": 9}}, "mean_wind": {"Valkenburg": 4.81, "Voorschoten": 4.44, "Den Helder": 5.5, "Amsterdam": 4.92, "Utrecht": 3.41, "Groningen": 4.14, "Vlissingen": 6.13, "Den Haag": 7.03, "Rotterdam": 4.33, "Eindhoven": 3.75, "Maastricht": 4.04}, "reputation": {"1996-2025": {"zonuren": {"Voorschoten": 1995.0, "Den Helder": 1935.0, "Amsterdam": 1820.0, "Utrecht": 1769.0, "Groningen": 1725.0, "Vlissingen": 1940.0, "Den Haag": 1910.0, "Rotterdam": 1795.0, "Eindhoven": 1779.0, "Maastricht": 1750.0}, "grijze_dagen": {"Voorschoten": 78.0, "Den Helder": 77.0, "Amsterdam": 84.0, "Utrecht": 89.0, "Groningen": 89.0, "Vlissingen": 74.0, "Den Haag": 80.0, "Rotterdam": 85.0, "Eindhoven": 86.0, "Maastricht": 90.0}, "regenuren": {"Voorschoten": 616.0, "Den Helder": 606.0, "Amsterdam": 642.0, "Utrecht": 662.0, "Groningen": 670.0, "Vlissingen": 585.0, "Den Haag": 634.0, "Rotterdam": 651.0, "Eindhoven": 622.0, "Maastricht": 637.0}, "natte_dagen": {"Voorschoten": 136.0, "Den Helder": 131.0, "Amsterdam": 136.0, "Utrecht": 134.0, "Groningen": 138.0, "Vlissingen": 129.0, "Den Haag": 132.0, "Rotterdam": 136.0, "Eindhoven": 128.0, "Maastricht": 128.0}, "neerslag_mm": {"Voorschoten": 902.0, "Den Helder": 820.0, "Amsterdam": 880.0, "Utrecht": 885.0, "Groningen": 824.0, "Vlissingen": 783.0, "Den Haag": 882.0, "Rotterdam": 906.0, "Eindhoven": 784.0, "Maastricht": 790.0}}, "2015-2025": {"zonuren": {"Voorschoten": 1995.0, "Den Helder": 2039.0, "Amsterdam": 1947.0, "Utrecht": 1899.0, "Groningen": 1845.0, "Vlissingen": 2067.0, "Den Haag": 2019.0, "Rotterdam": 1938.0, "Eindhoven": 1906.0, "Maastricht": 1892.0}, "grijze_dagen": {"Voorschoten": 78.0, "Den Helder": 72.0, "Amsterdam": 80.0, "Utrecht": 85.0, "Groningen": 86.0, "Vlissingen": 70.0, "Den Haag": 75.0, "Rotterdam": 78.0, "Eindhoven": 80.0, "Maastricht": 83.0}, "regenuren": {"Voorschoten": 616.0, "Den Helder": 597.0, "Amsterdam": 639.0, "Utrecht": 653.0, "Groningen": 648.0, "Vlissingen": 569.0, "Den Haag": 635.0, "Rotterdam": 638.0, "Eindhoven": 623.0, "Maastricht": 618.0}, "natte_dagen": {"Voorschoten": 136.0, "Den Helder": 131.0, "Amsterdam": 136.0, "Utrecht": 135.0, "Groningen": 138.0, "Vlissingen": 127.0, "Den Haag": 131.0, "Rotterdam": 136.0, "Eindhoven": 126.0, "Maastricht": 125.0}, "neerslag_mm": {"Voorschoten": 902.0, "Den Helder": 858.0, "Amsterdam": 877.0, "Utrecht": 889.0, "Groningen": 821.0, "Vlissingen": 783.0, "Den Haag": 875.0, "Rotterdam": 895.0, "Eindhoven": 787.0, "Maastricht": 782.0}}, "grey_share_by_month": {"Voorschoten": [46.6, 30.2, 17.9, 8.5, 6.5, 7.3, 8.0, 5.9, 11.9, 23.7, 38.1, 53.2], "Den Helder": [41.9, 31.6, 18.9, 9.7, 10.0, 8.1, 8.5, 6.9, 12.1, 21.9, 39.9, 45.3], "Amsterdam": [45.7, 34.5, 21.6, 10.6, 10.4, 7.0, 8.8, 7.1, 12.8, 25.8, 40.7, 51.9], "Utrecht": [48.6, 36.1, 24.2, 9.3, 11.0, 8.2, 8.6, 8.6, 13.6, 26.1, 43.3, 54.3], "Groningen": [50.3, 37.2, 24.3, 10.7, 11.1, 10.0, 9.4, 7.2, 14.6, 25.2, 43.1, 50.8], "Vlissingen": [40.3, 28.8, 21.4, 8.2, 8.7, 7.1, 8.3, 6.8, 10.0, 22.4, 35.4, 47.3], "Den Haag": [42.7, 32.0, 22.0, 8.6, 8.5, 6.0, 8.6, 6.9, 12.6, 22.9, 40.6, 50.5], "Rotterdam": [44.3, 33.9, 22.4, 10.1, 10.1, 7.4, 10.0, 7.8, 12.4, 24.7, 42.2, 52.7], "Eindhoven": [47.5, 35.6, 23.3, 9.1, 11.0, 7.0, 9.2, 8.1, 13.1, 25.1, 41.8, 53.7], "Maastricht": [50.6, 36.2, 24.7, 10.6, 12.0, 6.8, 9.4, 9.7, 13.0, 26.6, 41.4, 55.9]}, "sun_by_month": {"Voorschoten": [65.0, 109.0, 171.0, 229.0, 259.0, 258.0, 239.0, 229.0, 180.0, 115.0, 77.0, 51.0], "Den Helder": [72.0, 101.0, 161.0, 221.0, 251.0, 243.0, 238.0, 223.0, 172.0, 124.0, 70.0, 60.0], "Amsterdam": [69.0, 97.0, 152.0, 206.0, 235.0, 230.0, 222.0, 205.0, 165.0, 116.0, 69.0, 56.0], "Utrecht": [66.0, 93.0, 146.0, 199.0, 223.0, 222.0, 213.0, 201.0, 164.0, 119.0, 69.0, 54.0], "Groningen": [62.0, 88.0, 145.0, 197.0, 222.0, 210.0, 207.0, 201.0, 161.0, 114.0, 64.0, 55.0], "Vlissingen": [79.0, 105.0, 161.0, 215.0, 236.0, 242.0, 234.0, 221.0, 179.0, 127.0, 79.0, 62.0], "Den Haag": [74.0, 101.0, 161.0, 219.0, 244.0, 242.0, 234.0, 218.0, 172.0, 120.0, 71.0, 55.0], "Rotterdam": [69.0, 94.0, 149.0, 202.0, 229.0, 229.0, 219.0, 205.0, 163.0, 114.0, 68.0, 54.0], "Eindhoven": [68.0, 93.0, 147.0, 195.0, 218.0, 222.0, 213.0, 202.0, 170.0, 122.0, 75.0, 54.0], "Maastricht": [66.0, 92.0, 145.0, 189.0, 214.0, 220.0, 209.0, 200.0, 168.0, 119.0, 75.0, 52.0]}}, "practical": {"standaard Den Haag": {"1": {"9": 0.0, "10": 0.0, "11": 1.0, "12": 1.0, "13": 1.0, "14": 1.0, "15": 1.0, "16": 1.0}, "2": {"8": 1.0, "9": 2.0, "10": 3.0, "11": 5.0, "12": 6.0, "13": 7.0, "14": 7.0, "15": 6.0, "16": 6.0, "17": 5.0}, "3": {"6": 0.0, "7": 5.0, "8": 10.0, "9": 14.0, "10": 19.0, "11": 23.0, "12": 25.0, "13": 26.0, "14": 23.0, "15": 22.0, "16": 21.0, "17": 17.0, "18": 17.0, "19": 26.0}, "4": {"6": 33.0, "7": 27.0, "8": 35.0, "9": 41.0, "10": 47.0, "11": 47.0, "12": 47.0, "13": 45.0, "14": 45.0, "15": 44.0, "16": 43.0, "17": 43.0, "18": 39.0, "19": 36.0, "20": 36.0}, "5": {"6": 50.0, "7": 56.0, "8": 58.0, "9": 58.0, "10": 56.0, "11": 55.0, "12": 54.0, "13": 53.0, "14": 51.0, "15": 51.0, "16": 49.0, "17": 49.0, "18": 49.0, "19": 50.0, "20": 51.0, "21": 51.0}, "6": {"5": 70.0, "6": 67.0, "7": 68.0, "8": 67.0, "9": 66.0, "10": 66.0, "11": 62.0, "12": 59.0, "13": 58.0, "14": 56.0, "15": 55.0, "16": 54.0, "17": 54.0, "18": 55.0, "19": 56.0, "20": 59.0, "21": 61.0}, "7": {"6": 70.0, "7": 69.0, "8": 67.0, "9": 64.0, "10": 61.0, "11": 59.0, "12": 56.0, "13": 57.0, "14": 55.0, "15": 57.0, "16": 56.0, "17": 57.0, "18": 57.0, "19": 59.0, "20": 61.0, "21": 63.0}, "8": {"6": 70.0, "7": 69.0, "8": 68.0, "9": 67.0, "10": 63.0, "11": 60.0, "12": 58.0, "13": 56.0, "14": 55.0, "15": 55.0, "16": 57.0, "17": 58.0, "18": 60.0, "19": 62.0, "20": 66.0}, "9": {"7": 63.0, "8": 61.0, "9": 62.0, "10": 61.0, "11": 60.0, "12": 56.0, "13": 56.0, "14": 53.0, "15": 54.0, "16": 55.0, "17": 55.0, "18": 57.0, "19": 60.0}, "10": {"7": 33.0, "8": 35.0, "9": 39.0, "10": 40.0, "11": 42.0, "12": 42.0, "13": 41.0, "14": 41.0, "15": 42.0, "16": 42.0, "17": 45.0, "18": 48.0}, "11": {"8": 14.0, "9": 15.0, "10": 17.0, "11": 19.0, "12": 21.0, "13": 22.0, "14": 22.0, "15": 19.0, "16": 18.0}, "12": {"9": 2.0, "10": 3.0, "11": 4.0, "12": 5.0, "13": 6.0, "14": 5.0, "15": 5.0, "16": 3.0}}, "window2h standaard Den Haag": {"1": 1.0, "2": 8.0, "3": 30.0, "4": 59.0, "5": 77.0, "6": 84.0, "7": 83.0, "8": 82.0, "9": 74.0, "10": 57.0, "11": 28.0, "12": 7.0}, "buggy Den Haag": {"1": {"9": 0.0, "10": 0.0, "11": 0.0, "12": 0.0, "13": 0.0, "14": 0.0, "15": 0.0, "16": 0.0}, "2": {"8": 0.0, "9": 0.0, "10": 0.0, "11": 1.0, "12": 2.0, "13": 2.0, "14": 2.0, "15": 2.0, "16": 1.0, "17": 1.0}, "3": {"6": 0.0, "7": 0.0, "8": 2.0, "9": 4.0, "10": 5.0, "11": 8.0, "12": 8.0, "13": 8.0, "14": 6.0, "15": 6.0, "16": 5.0, "17": 5.0, "18": 3.0, "19": 10.0}, "4": {"6": 9.0, "7": 8.0, "8": 13.0, "9": 17.0, "10": 20.0, "11": 21.0, "12": 21.0, "13": 20.0, "14": 19.0, "15": 19.0, "16": 19.0, "17": 17.0, "18": 16.0, "19": 14.0, "20": 15.0}, "5": {"6": 23.0, "7": 28.0, "8": 32.0, "9": 33.0, "10": 35.0, "11": 32.0, "12": 28.0, "13": 27.0, "14": 25.0, "15": 24.0, "16": 24.0, "17": 24.0, "18": 25.0, "19": 24.0, "20": 25.0, "21": 26.0}, "6": {"5": 40.0, "6": 40.0, "7": 40.0, "8": 41.0, "9": 39.0, "10": 38.0, "11": 34.0, "12": 31.0, "13": 29.0, "14": 28.0, "15": 26.0, "16": 28.0, "17": 28.0, "18": 30.0, "19": 32.0, "20": 34.0, "21": 37.0}, "7": {"6": 45.0, "7": 41.0, "8": 40.0, "9": 37.0, "10": 36.0, "11": 35.0, "12": 32.0, "13": 29.0, "14": 28.0, "15": 28.0, "16": 28.0, "17": 30.0, "18": 32.0, "19": 33.0, "20": 37.0, "21": 41.0}, "8": {"6": 45.0, "7": 45.0, "8": 43.0, "9": 40.0, "10": 37.0, "11": 35.0, "12": 31.0, "13": 30.0, "14": 27.0, "15": 26.0, "16": 27.0, "17": 31.0, "18": 32.0, "19": 36.0, "20": 40.0}, "9": {"7": 35.0, "8": 36.0, "9": 37.0, "10": 35.0, "11": 32.0, "12": 32.0, "13": 30.0, "14": 29.0, "15": 29.0, "16": 29.0, "17": 30.0, "18": 32.0, "19": 33.0}, "10": {"7": 0.0, "8": 14.0, "9": 16.0, "10": 17.0, "11": 19.0, "12": 18.0, "13": 18.0, "14": 19.0, "15": 18.0, "16": 19.0, "17": 20.0, "18": 21.0}, "11": {"8": 2.0, "9": 3.0, "10": 4.0, "11": 5.0, "12": 5.0, "13": 7.0, "14": 5.0, "15": 5.0, "16": 3.0}, "12": {"9": 0.0, "10": 0.0, "11": 0.0, "12": 0.0, "13": 0.0, "14": 0.0, "15": 0.0, "16": 1.0}}, "window2h buggy Den Haag": {"1": 0.0, "2": 2.0, "3": 10.0, "4": 32.0, "5": 52.0, "6": 66.0, "7": 62.0, "8": 61.0, "9": 50.0, "10": 27.0, "11": 7.0, "12": 1.0}, "standaard Voorschoten": {"1": {"9": 3.0, "10": 3.0, "11": 4.0, "12": 4.0, "13": 4.0, "14": 3.0, "15": 5.0, "16": 3.0}, "2": {"8": 6.0, "9": 8.0, "10": 10.0, "11": 14.0, "12": 16.0, "13": 16.0, "14": 14.0, "15": 14.0, "16": 13.0, "17": 12.0}, "3": {"6": 0.0, "7": 8.0, "8": 16.0, "9": 21.0, "10": 24.0, "11": 31.0, "12": 34.0, "13": 35.0, "14": 33.0, "15": 32.0, "16": 29.0, "17": 27.0, "18": 27.0, "19": 28.0}, "4": {"6": 28.0, "7": 35.0, "8": 47.0, "9": 54.0, "10": 56.0, "11": 60.0, "12": 61.0, "13": 56.0, "14": 57.0, "15": 57.0, "16": 53.0, "17": 56.0, "18": 56.0, "19": 51.0, "20": 51.0}, "5": {"6": 67.0, "7": 77.0, "8": 82.0, "9": 81.0, "10": 84.0, "11": 84.0, "12": 82.0, "13": 78.0, "14": 77.0, "15": 76.0, "16": 78.0, "17": 79.0, "18": 79.0, "19": 79.0, "20": 78.0, "21": 85.0}, "6": {"5": 89.0, "6": 88.0, "7": 91.0, "8": 90.0, "9": 87.0, "10": 88.0, "11": 86.0, "12": 82.0, "13": 84.0, "14": 83.0, "15": 81.0, "16": 81.0, "17": 82.0, "18": 85.0, "19": 85.0, "20": 91.0, "21": 90.0}, "7": {"6": 91.0, "7": 88.0, "8": 89.0, "9": 85.0, "10": 82.0, "11": 80.0, "12": 76.0, "13": 75.0, "14": 77.0, "15": 78.0, "16": 76.0, "17": 79.0, "18": 83.0, "19": 84.0, "20": 86.0, "21": 89.0}, "8": {"6": 84.0, "7": 89.0, "8": 88.0, "9": 89.0, "10": 85.0, "11": 83.0, "12": 81.0, "13": 80.0, "14": 80.0, "15": 77.0, "16": 80.0, "17": 83.0, "18": 83.0, "19": 85.0, "20": 87.0}, "9": {"7": 82.0, "8": 81.0, "9": 79.0, "10": 80.0, "11": 79.0, "12": 76.0, "13": 76.0, "14": 77.0, "15": 76.0, "16": 77.0, "17": 78.0, "18": 81.0, "19": 82.0}, "10": {"7": 100.0, "8": 65.0, "9": 69.0, "10": 70.0, "11": 70.0, "12": 69.0, "13": 72.0, "14": 70.0, "15": 70.0, "16": 71.0, "17": 76.0, "18": 77.0}, "11": {"8": 31.0, "9": 34.0, "10": 38.0, "11": 40.0, "12": 39.0, "13": 39.0, "14": 39.0, "15": 35.0, "16": 36.0}, "12": {"9": 13.0, "10": 17.0, "11": 19.0, "12": 19.0, "13": 20.0, "14": 21.0, "15": 16.0, "16": 4.0}}, "window2h standaard Voorschoten": {"1": 5.0, "2": 19.0, "3": 40.0, "4": 73.0, "5": 94.0, "6": 98.0, "7": 90.0, "8": 89.0, "9": 86.0, "10": 86.0, "11": 49.0, "12": 24.0}, "buggy Voorschoten": {"1": {"9": 0.0, "10": 0.0, "11": 1.0, "12": 0.0, "13": 0.0, "14": 0.0, "15": 0.0, "16": 1.0}, "2": {"8": 0.0, "9": 1.0, "10": 2.0, "11": 4.0, "12": 5.0, "13": 6.0, "14": 6.0, "15": 5.0, "16": 4.0, "17": 4.0}, "3": {"6": 0.0, "7": 1.0, "8": 4.0, "9": 7.0, "10": 9.0, "11": 9.0, "12": 11.0, "13": 11.0, "14": 11.0, "15": 11.0, "16": 12.0, "17": 10.0, "18": 8.0, "19": 16.0}, "4": {"6": 4.0, "7": 9.0, "8": 16.0, "9": 24.0, "10": 27.0, "11": 27.0, "12": 27.0, "13": 28.0, "14": 29.0, "15": 27.0, "16": 28.0, "17": 23.0, "18": 23.0, "19": 22.0, "20": 20.0}, "5": {"6": 40.0, "7": 50.0, "8": 55.0, "9": 55.0, "10": 53.0, "11": 50.0, "12": 45.0, "13": 43.0, "14": 42.0, "15": 40.0, "16": 39.0, "17": 42.0, "18": 43.0, "19": 46.0, "20": 50.0, "21": 53.0}, "6": {"5": 70.0, "6": 71.0, "7": 73.0, "8": 71.0, "9": 64.0, "10": 62.0, "11": 58.0, "12": 51.0, "13": 45.0, "14": 43.0, "15": 39.0, "16": 42.0, "17": 45.0, "18": 51.0, "19": 57.0, "20": 63.0, "21": 68.0}, "7": {"6": 72.0, "7": 70.0, "8": 65.0, "9": 61.0, "10": 54.0, "11": 50.0, "12": 43.0, "13": 40.0, "14": 37.0, "15": 35.0, "16": 33.0, "17": 35.0, "18": 42.0, "19": 52.0, "20": 60.0, "21": 68.0}, "8": {"6": 67.0, "7": 72.0, "8": 70.0, "9": 60.0, "10": 55.0, "11": 47.0, "12": 44.0, "13": 42.0, "14": 43.0, "15": 39.0, "16": 40.0, "17": 47.0, "18": 53.0, "19": 59.0, "20": 67.0}, "9": {"7": 63.0, "8": 63.0, "9": 64.0, "10": 60.0, "11": 53.0, "12": 47.0, "13": 42.0, "14": 44.0, "15": 44.0, "16": 46.0, "17": 52.0, "18": 58.0, "19": 63.0}, "10": {"7": 0.0, "8": 30.0, "9": 38.0, "10": 39.0, "11": 39.0, "12": 36.0, "13": 38.0, "14": 38.0, "15": 39.0, "16": 38.0, "17": 44.0, "18": 49.0}, "11": {"8": 5.0, "9": 7.0, "10": 11.0, "11": 14.0, "12": 15.0, "13": 15.0, "14": 15.0, "15": 15.0, "16": 11.0}, "12": {"9": 1.0, "10": 1.0, "11": 1.0, "12": 2.0, "13": 3.0, "14": 2.0, "15": 2.0, "16": 0.0}}, "window2h buggy Voorschoten": {"1": 1.0, "2": 7.0, "3": 15.0, "4": 42.0, "5": 76.0, "6": 89.0, "7": 78.0, "8": 76.0, "9": 74.0, "10": 59.0, "11": 19.0, "12": 3.0}}, "extra": {"rain_1996-2025": {"Voorschoten": {"dag_nat_duur": 10.95, "nacht_nat_duur": 13.48, "dag_nat_mm": 10.95, "nacht_nat_mm": 13.48}, "Den Helder": {"dag_nat_duur": 10.59, "nacht_nat_duur": 12.87, "dag_nat_mm": 10.59, "nacht_nat_mm": 12.87}, "Amsterdam": {"dag_nat_duur": 11.24, "nacht_nat_duur": 13.06, "dag_nat_mm": 11.24, "nacht_nat_mm": 13.06}, "Utrecht": {"dag_nat_duur": 11.36, "nacht_nat_duur": 12.6, "dag_nat_mm": 11.36, "nacht_nat_mm": 12.6}, "Groningen": {"dag_nat_duur": 11.85, "nacht_nat_duur": 13.25, "dag_nat_mm": 11.85, "nacht_nat_mm": 13.24}, "Vlissingen": {"dag_nat_duur": 10.23, "nacht_nat_duur": 11.68, "dag_nat_mm": 10.23, "nacht_nat_mm": 11.67}, "Den Haag": {"dag_nat_duur": 10.56, "nacht_nat_duur": 12.75, "dag_nat_mm": 10.56, "nacht_nat_mm": 12.75}, "Rotterdam": {"dag_nat_duur": 11.11, "nacht_nat_duur": 12.94, "dag_nat_mm": 11.11, "nacht_nat_mm": 12.94}, "Eindhoven": {"dag_nat_duur": 10.5, "nacht_nat_duur": 11.33, "dag_nat_mm": 10.5, "nacht_nat_mm": 11.33}, "Maastricht": {"dag_nat_duur": 10.72, "nacht_nat_duur": 11.47, "dag_nat_mm": 10.72, "nacht_nat_mm": 11.47}}, "rain_2015-2025": {"Voorschoten": {"dag_nat_duur": 10.96, "nacht_nat_duur": 13.53, "dag_nat_mm": 10.96, "nacht_nat_mm": 13.53}, "Den Helder": {"dag_nat_duur": 10.51, "nacht_nat_duur": 13.18, "dag_nat_mm": 10.51, "nacht_nat_mm": 13.18}, "Amsterdam": {"dag_nat_duur": 11.09, "nacht_nat_duur": 13.39, "dag_nat_mm": 11.09, "nacht_nat_mm": 13.39}, "Utrecht": {"dag_nat_duur": 11.14, "nacht_nat_duur": 12.99, "dag_nat_mm": 11.14, "nacht_nat_mm": 12.99}, "Groningen": {"dag_nat_duur": 11.52, "nacht_nat_duur": 13.43, "dag_nat_mm": 11.52, "nacht_nat_mm": 13.43}, "Vlissingen": {"dag_nat_duur": 10.03, "nacht_nat_duur": 11.73, "dag_nat_mm": 10.03, "nacht_nat_mm": 11.73}, "Den Haag": {"dag_nat_duur": 10.31, "nacht_nat_duur": 12.82, "dag_nat_mm": 10.31, "nacht_nat_mm": 12.82}, "Rotterdam": {"dag_nat_duur": 11.06, "nacht_nat_duur": 13.38, "dag_nat_mm": 11.06, "nacht_nat_mm": 13.38}, "Eindhoven": {"dag_nat_duur": 10.2, "nacht_nat_duur": 11.68, "dag_nat_mm": 10.2, "nacht_nat_mm": 11.68}, "Maastricht": {"dag_nat_duur": 10.24, "nacht_nat_duur": 11.55, "dag_nat_mm": 10.24, "nacht_nat_mm": 11.55}}, "rain_1996-2021": {"Voorschoten": {"dag_nat_duur": 10.97, "nacht_nat_duur": 13.48, "dag_nat_mm": 10.96, "nacht_nat_mm": 13.48}, "Den Helder": {"dag_nat_duur": 10.6, "nacht_nat_duur": 12.81, "dag_nat_mm": 10.6, "nacht_nat_mm": 12.81}, "Amsterdam": {"dag_nat_duur": 11.22, "nacht_nat_duur": 12.98, "dag_nat_mm": 11.22, "nacht_nat_mm": 12.98}, "Utrecht": {"dag_nat_duur": 11.37, "nacht_nat_duur": 12.55, "dag_nat_mm": 11.37, "nacht_nat_mm": 12.55}, "Groningen": {"dag_nat_duur": 11.97, "nacht_nat_duur": 13.2, "dag_nat_mm": 11.97, "nacht_nat_mm": 13.2}, "Vlissingen": {"dag_nat_duur": 10.23, "nacht_nat_duur": 11.73, "dag_nat_mm": 10.23, "nacht_nat_mm": 11.73}, "Den Haag": {"dag_nat_duur": 10.68, "nacht_nat_duur": 12.85, "dag_nat_mm": 10.68, "nacht_nat_mm": 12.85}, "Rotterdam": {"dag_nat_duur": 11.13, "nacht_nat_duur": 12.92, "dag_nat_mm": 11.13, "nacht_nat_mm": 12.92}, "Eindhoven": {"dag_nat_duur": 10.52, "nacht_nat_duur": 11.28, "dag_nat_mm": 10.52, "nacht_nat_mm": 11.28}, "Maastricht": {"dag_nat_duur": 10.84, "nacht_nat_duur": 11.4, "dag_nat_mm": 10.84, "nacht_nat_mm": 11.4}}, "alleen_regen_duur": {"1996-2025": {"Den Haag": 3931, "Rotterdam": 3909, "Utrecht": 3905, "Amsterdam": 3910, "Eindhoven": 3938, "Maastricht": 3927, "Groningen": 3887, "Vlissingen": 3961, "Den Helder": 3941}, "2015-2025": {"Voorschoten": 3921, "Den Haag": 3944, "Rotterdam": 3910, "Utrecht": 3913, "Amsterdam": 3918, "Eindhoven": 3948, "Maastricht": 3941, "Groningen": 3906, "Vlissingen": 3966, "Den Helder": 3947}}, "alleen_regen_std": {"1996-2025": {"Den Haag": 3931, "Rotterdam": 3909, "Utrecht": 3905, "Amsterdam": 3910, "Eindhoven": 3938, "Maastricht": 3927, "Groningen": 3887, "Vlissingen": 3961, "Den Helder": 3941}, "2015-2025": {"Voorschoten": 3921, "Den Haag": 3944, "Rotterdam": 3910, "Utrecht": 3913, "Amsterdam": 3918, "Eindhoven": 3948, "Maastricht": 3941, "Groningen": 3906, "Vlissingen": 3966, "Den Helder": 3947}}, "sun_1996-2000": {"Den Helder": {"sun": 1757.0, "grey": 87.0}, "Amsterdam": {"sun": 1622.0, "grey": 96.0}, "Utrecht": {"sun": 1578.0, "grey": 100.0}, "Groningen": {"sun": 1518.0, "grey": 99.0}, "Vlissingen": {"sun": 1788.0, "grey": 83.0}, "Den Haag": {"sun": 1778.0, "grey": 87.0}, "Rotterdam": {"sun": 1588.0, "grey": 94.0}, "Eindhoven": {"sun": 1608.0, "grey": 97.0}, "Maastricht": {"sun": 1564.0, "grey": 104.0}}, "sun_2001-2025": {"Voorschoten": {"sun": 1995.0, "grey": 78.0}, "Den Helder": {"sun": 1971.0, "grey": 76.0}, "Amsterdam": {"sun": 1859.0, "grey": 82.0}, "Utrecht": {"sun": 1807.0, "grey": 87.0}, "Groningen": {"sun": 1767.0, "grey": 87.0}, "Vlissingen": {"sun": 1971.0, "grey": 73.0}, "Den Haag": {"sun": 1936.0, "grey": 78.0}, "Rotterdam": {"sun": 1837.0, "grey": 83.0}, "Eindhoven": {"sun": 1814.0, "grey": 84.0}, "Maastricht": {"sun": 1787.0, "grey": 88.0}}, "sun_2015-2025": {"Voorschoten": {"sun": 1995.0, "grey": 78.0}, "Den Helder": {"sun": 2039.0, "grey": 72.0}, "Amsterdam": {"sun": 1947.0, "grey": 80.0}, "Utrecht": {"sun": 1899.0, "grey": 85.0}, "Groningen": {"sun": 1845.0, "grey": 86.0}, "Vlissingen": {"sun": 2067.0, "grey": 70.0}, "Den Haag": {"sun": 2019.0, "grey": 75.0}, "Rotterdam": {"sun": 1938.0, "grey": 78.0}, "Eindhoven": {"sun": 1906.0, "grey": 80.0}, "Maastricht": {"sun": 1892.0, "grey": 83.0}}, "wind_quantiles_daylight": {"Voorschoten": {"0.5": 5.0, "0.9": 8.0}, "Den Helder": {"0.5": 5.0, "0.9": 9.8}, "Amsterdam": {"0.5": 5.0, "0.9": 9.0}, "Utrecht": {"0.5": 4.0, "0.9": 6.0}, "Groningen": {"0.5": 4.0, "0.9": 7.0}, "Vlissingen": {"0.5": 6.0, "0.9": 10.0}, "Den Haag": {"0.5": 7.0, "0.9": 11.0}, "Rotterdam": {"0.5": 4.0, "0.9": 8.0}, "Eindhoven": {"0.5": 4.0, "0.9": 7.0}, "Maastricht": {"0.5": 4.0, "0.9": 7.0}}}, "sens": {"n": 720, "rank_hvh_dist": {"1": 49, "2": 26, "3": 22, "4": 4, "5": 8, "6": 12, "7": 13, "8": 7, "9": 579}, "rank_vs_dist": {"1": 17, "2": 40, "3": 93, "4": 73, "5": 157, "6": 335, "7": 5}, "by_t_min": {"0.0": {"hvh_mean_rank": 7.78, "hvh_last_pct": 81, "vs_mean_rank": 4.56, "vs_last_pct": 0}, "3.0": {"hvh_mean_rank": 7.87, "hvh_last_pct": 81, "vs_mean_rank": 4.73, "vs_last_pct": 0}, "5.0": {"hvh_mean_rank": 7.83, "hvh_last_pct": 79, "vs_mean_rank": 4.7, "vs_last_pct": 0}, "8.0": {"hvh_mean_rank": 7.85, "hvh_last_pct": 79, "vs_mean_rank": 4.92, "vs_last_pct": 0}, "10.0": {"hvh_mean_rank": 7.92, "hvh_last_pct": 82, "vs_mean_rank": 5.38, "vs_last_pct": 0}}, "by_t_max": {"25.0": {"hvh_mean_rank": 7.78, "hvh_last_pct": 79, "vs_mean_rank": 4.43, "vs_last_pct": 0}, "28.0": {"hvh_mean_rank": 7.88, "hvh_last_pct": 81, "vs_mean_rank": 4.9, "vs_last_pct": 0}, "32.0": {"hvh_mean_rank": 7.89, "hvh_last_pct": 81, "vs_mean_rank": 5.25, "vs_last_pct": 0}}, "by_wind_max": {"5.5": {"hvh_mean_rank": 9.0, "hvh_last_pct": 100, "vs_mean_rank": 6.0, "vs_last_pct": 0}, "8.0": {"hvh_mean_rank": 9.0, "hvh_last_pct": 100, "vs_mean_rank": 5.77, "vs_last_pct": 0}, "10.8": {"hvh_mean_rank": 8.67, "hvh_last_pct": 88, "vs_mean_rank": 3.62, "vs_last_pct": 0}, "geen": {"hvh_mean_rank": 4.73, "hvh_last_pct": 33, "vs_mean_rank": 4.04, "vs_last_pct": 0}}, "by_rain": {"droog": {"hvh_mean_rank": 7.29, "hvh_last_pct": 68, "vs_mean_rank": 4.83, "vs_last_pct": 0}, "licht": {"hvh_mean_rank": 8.15, "hvh_last_pct": 87, "vs_mean_rank": 4.85, "vs_last_pct": 0}, "verwaarloosbaar": {"hvh_mean_rank": 8.12, "hvh_last_pct": 87, "vs_mean_rank": 4.89, "vs_last_pct": 0}}, "by_use_feels": {"False": {"hvh_mean_rank": 7.03, "hvh_last_pct": 69, "vs_mean_rank": 4.56, "vs_last_pct": 0}, "True": {"hvh_mean_rank": 8.67, "hvh_last_pct": 92, "vs_mean_rank": 5.16, "vs_last_pct": 0}}, "by_sun_elev": {"-6.0": {"hvh_mean_rank": 7.86, "hvh_last_pct": 81, "vs_mean_rank": 4.9, "vs_last_pct": 0}, "0.0": {"hvh_mean_rank": 7.84, "hvh_last_pct": 80, "vs_mean_rank": 4.81, "vs_last_pct": 0}}, "best_rank_hvh": [{"t_min": 10.0, "t_max": 32.0, "wind_max": "geen", "rain": "licht", "use_feels": false, "sun_elev": -6.0, "rank_hvh": 1, "rank_vs": 7, "hours_hvh": 3123, "hours_vs": 3151, "median_others": 3103, "best": "Den Haag"}, {"t_min": 8.0, "t_max": 25.0, "wind_max": "geen", "rain": "droog", "use_feels": false, "sun_elev": -6.0, "rank_hvh": 1, "rank_vs": 3, "hours_hvh": 3238, "hours_vs": 3089, "median_others": 2926, "best": "Den Haag"}, {"t_min": 8.0, "t_max": 25.0, "wind_max": "geen", "rain": "droog", "use_feels": false, "sun_elev": 0.0, "rank_hvh": 1, "rank_vs": 3, "hours_hvh": 2933, "hours_vs": 2815, "median_others": 2662, "best": "Den Haag"}, {"t_min": 0.0, "t_max": 25.0, "wind_max": "geen", "rain": "droog", "use_feels": true, "sun_elev": 0.0, "rank_hvh": 1, "rank_vs": 2, "hours_hvh": 3150, "hours_vs": 3180, "median_others": 3029, "best": "Den Haag"}, {"t_min": 0.0, "t_max": 25.0, "wind_max": "geen", "rain": "droog", "use_feels": true, "sun_elev": -6.0, "rank_hvh": 1, "rank_vs": 3, "hours_hvh": 3498, "hours_vs": 3538, "median_others": 3370, "best": "Den Haag"}], "best_rank_vs": [{"t_min": 5.0, "t_max": 28.0, "wind_max": 10.8, "rain": "licht", "use_feels": false, "sun_elev": -6.0, "rank_hvh": 9, "rank_vs": 1, "hours_hvh": 3584, "hours_vs": 4071, "median_others": 3900, "best": "Utrecht"}, {"t_min": 5.0, "t_max": 28.0, "wind_max": 10.8, "rain": "verwaarloosbaar", "use_feels": false, "sun_elev": -6.0, "rank_hvh": 9, "rank_vs": 1, "hours_hvh": 3472, "hours_vs": 3902, "median_others": 3743, "best": "Utrecht"}, {"t_min": 0.0, "t_max": 25.0, "wind_max": "geen", "rain": "verwaarloosbaar", "use_feels": true, "sun_elev": 0.0, "rank_hvh": 7, "rank_vs": 1, "hours_hvh": 3291, "hours_vs": 3491, "median_others": 3361, "best": "Utrecht"}, {"t_min": 5.0, "t_max": 28.0, "wind_max": 10.8, "rain": "verwaarloosbaar", "use_feels": false, "sun_elev": 0.0, "rank_hvh": 9, "rank_vs": 1, "hours_hvh": 3120, "hours_vs": 3523, "median_others": 3366, "best": "Utrecht"}, {"t_min": 8.0, "t_max": 25.0, "wind_max": 10.8, "rain": "licht", "use_feels": false, "sun_elev": 0.0, "rank_hvh": 9, "rank_vs": 1, "hours_hvh": 2764, "hours_vs": 3141, "median_others": 2975, "best": "Utrecht"}]}, "segments": {"standaard | 1996-2007 oude pieropstelling": {"rank": 9, "hours_dh": 1738, "median_others": 2488, "ws_dh": 7.09, "ws_next_windiest": 6.16}, "standaard | 2008-2012 nieuwe pier": {"rank": 9, "hours_dh": 1751, "median_others": 2520, "ws_dh": 7.01, "ws_next_windiest": 6.33}, "standaard | 2013-2017 Splitsingsdam": {"rank": 9, "hours_dh": 1723, "median_others": 2567, "ws_dh": 7.25, "ws_next_windiest": 6.32}, "standaard | 2019-2025 terug op pier": {"rank": 9, "hours_dh": 1896, "median_others": 2685, "ws_dh": 6.93, "ws_next_windiest": 6.29}, "standaard | 1999-2025 na verplaatsing Rotterdam": {"rank": 9, "hours_dh": 1800, "median_others": 2583, "ws_dh": 7.05, "ws_next_windiest": 6.23}, "standaard | 2015-2025 na verplaatsing Schiphol": {"rank": 9, "hours_dh": 1863, "median_others": 2654, "ws_dh": 7.0, "ws_next_windiest": 6.29}, "standaard | 2010-2025 na verplaatsing De Bilt/Eelde/Beek/De Kooy": {"rank": 9, "hours_dh": 1819, "median_others": 2621, "ws_dh": 7.03, "ws_next_windiest": 6.27}, "buggy | 1996-2007 oude pieropstelling": {"rank": 9, "hours_dh": 873, "median_others": 1451, "ws_dh": 7.09, "ws_next_windiest": 6.16}, "buggy | 2008-2012 nieuwe pier": {"rank": 9, "hours_dh": 901, "median_others": 1468, "ws_dh": 7.01, "ws_next_windiest": 6.33}, "buggy | 2013-2017 Splitsingsdam": {"rank": 9, "hours_dh": 855, "median_others": 1555, "ws_dh": 7.25, "ws_next_windiest": 6.32}, "buggy | 2019-2025 terug op pier": {"rank": 9, "hours_dh": 971, "median_others": 1618, "ws_dh": 6.93, "ws_next_windiest": 6.29}, "buggy | 1999-2025 na verplaatsing Rotterdam": {"rank": 9, "hours_dh": 919, "median_others": 1545, "ws_dh": 7.05, "ws_next_windiest": 6.23}, "buggy | 2015-2025 na verplaatsing Schiphol": {"rank": 9, "hours_dh": 939, "median_others": 1609, "ws_dh": 7.0, "ws_next_windiest": 6.29}, "buggy | 2010-2025 na verplaatsing De Bilt/Eelde/Beek/De Kooy": {"rank": 9, "hours_dh": 925, "median_others": 1583, "ws_dh": 7.03, "ws_next_windiest": 6.27}}, "coast": {"usable_standaard": {"coast_mean": 2034.5, "inland_mean": 2619.3, "diff": -584.8, "ci": [-610.8, -556.7], "years": 30, "years_same_sign": 30, "years_fully_separated": 30}, "fail_standaard_rain": {"coast": 10.5, "inland": 11.1, "per_station": {"Den Haag": 10.6, "Vlissingen": 10.2, "Den Helder": 10.6, "Rotterdam": 11.1, "Utrecht": 11.4, "Amsterdam": 11.2, "Eindhoven": 10.5, "Maastricht": 10.7, "Groningen": 11.8, "Voorschoten": 11.0}}, "fail_standaard_temp": {"coast": 35.4, "inland": 30.2, "per_station": {"Den Haag": 36.6, "Vlissingen": 34.7, "Den Helder": 34.7, "Rotterdam": 29.9, "Utrecht": 27.5, "Amsterdam": 31.7, "Eindhoven": 28.8, "Maastricht": 31.0, "Groningen": 32.6, "Voorschoten": 29.6}}, "fail_standaard_wind": {"coast": 31.8, "inland": 9.7, "per_station": {"Den Haag": 41.5, "Vlissingen": 30.0, "Den Helder": 23.8, "Rotterdam": 12.5, "Utrecht": 2.9, "Amsterdam": 18.8, "Eindhoven": 6.3, "Maastricht": 8.3, "Groningen": 9.6, "Voorschoten": 13.4}}, "usable_buggy": {"coast_mean": 1074.2, "inland_mean": 1584.9, "diff": -510.7, "ci": [-533.3, -487.6], "years": 30, "years_same_sign": 30, "years_fully_separated": 29}, "fail_buggy_rain": {"coast": 22.2, "inland": 25.3, "per_station": {"Den Haag": 19.0, "Vlissingen": 23.5, "Den Helder": 24.0, "Rotterdam": 24.8, "Utrecht": 26.4, "Amsterdam": 25.4, "Eindhoven": 24.3, "Maastricht": 24.3, "Groningen": 26.5, "Voorschoten": 23.8}}, "fail_buggy_temp": {"coast": 47.8, "inland": 43.2, "per_station": {"Den Haag": 49.2, "Vlissingen": 47.1, "Den Helder": 47.1, "Rotterdam": 42.5, "Utrecht": 40.8, "Amsterdam": 44.5, "Eindhoven": 42.2, "Maastricht": 43.9, "Groningen": 45.1, "Voorschoten": 42.5}}, "fail_buggy_wind": {"coast": 55.7, "inland": 28.4, "per_station": {"Den Haag": 64.9, "Vlissingen": 54.0, "Den Helder": 48.0, "Rotterdam": 32.7, "Utrecht": 15.9, "Amsterdam": 42.6, "Eindhoven": 23.7, "Maastricht": 25.5, "Groningen": 29.9, "Voorschoten": 36.1}}, "sun": {"coast_mean": 1928.4, "inland_mean": 1773.1, "diff": 155.3, "ci": [139.5, 170.2], "years": 30, "years_same_sign": 30, "years_fully_separated": 28}, "grey": {"coast_mean": 77.2, "inland_mean": 87.3, "diff": -10.1, "ci": [-11.4, -8.8], "years": 30, "years_same_sign": 30, "years_fully_separated": 10}, "wind": {"coast_mean": 6.4, "inland_mean": 4.4, "diff": 1.9, "ci": [1.9, 2.0], "years": 30, "years_same_sign": 30, "years_fully_separated": 30}, "wet_day": {"coast_mean": 10.5, "inland_mean": 11.1, "diff": -0.7, "ci": [-0.8, -0.5], "years": 30, "years_same_sign": 28, "years_fully_separated": 5}, "wet_night": {"coast_mean": 12.4, "inland_mean": 12.4, "diff": -0.0, "ci": [-0.2, 0.2], "years": 30, "years_same_sign": 17, "years_fully_separated": 1}, "wet_day_station": {"Den Haag": 10.56, "Vlissingen": 10.23, "Den Helder": 10.59, "Rotterdam": 11.11, "Utrecht": 11.36, "Amsterdam": 11.24, "Eindhoven": 10.5, "Maastricht": 10.72, "Groningen": 11.85}, "wet_night_station": {"Den Haag": 12.75, "Vlissingen": 11.68, "Den Helder": 12.87, "Rotterdam": 12.93, "Utrecht": 12.6, "Amsterdam": 13.06, "Eindhoven": 11.33, "Maastricht": 11.47, "Groningen": 13.25}, "wind_station": {"Den Haag": 7.06, "Vlissingen": 6.24, "Den Helder": 5.76, "Rotterdam": 4.69, "Utrecht": 3.72, "Amsterdam": 5.33, "Eindhoven": 4.13, "Maastricht": 4.25, "Groningen": 4.53, "Voorschoten": 4.87}, "grid": {"n": 720, "coast_lower": 606, "by_wind": {"5.5": {"coast_lower": 180, "n": 180, "mean_diff": -868}, "8.0": {"coast_lower": 180, "n": 180, "mean_diff": -577}, "10.8": {"coast_lower": 165, "n": 180, "mean_diff": -151}, "geen": {"coast_lower": 81, "n": 180, "mean_diff": 24}}}}, "gradient": {"zon": [2041.6666666666667, 1995.0, 1904.5], "wind": [30.933333333333334, 13.5, 8.85], "uren": [2110.6666666666665, 2616.0, 2707.6666666666665]}}</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var NS = "http://www.w3.org/2000/svg";
+  var MON = ["jan", "feb", "mrt", "apr", "mei", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  var COASTS = ["Den Haag", "Den Haag kust", "Vlissingen", "Den Helder"], INL = "Voorschoten";
+  var S = { def: "standaard", hp: "Den Haag", hd: "buggy", tb: "standaard" };
+  var STN = { "Den Haag": "Hoek van Holland", "Den Haag kust": "Hoek van Holland", "Voorschoten": "Voorschoten", "Utrecht": "De Bilt", "Amsterdam": "Schiphol", "Rotterdam": "Rotterdam Airport", "Groningen": "Eelde", "Den Helder": "De Kooy", "Eindhoven": "Eindhoven", "Maastricht": "Maastricht", "Vlissingen": "Vlissingen" };
+  function el(tag, a, p, t) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; if (p) p.appendChild(e); return e; }
+  function svg(id, w, h) { var b = document.getElementById(id); b.innerHTML = ""; return el("svg", { viewBox: "0 0 " + w + " " + h, role: "img" }, b); }
+  function fmt(n) { return Math.round(n).toLocaleString("nl-NL"); }
+  function dec(n) { return n.toFixed(1).replace(".", ","); }
+  function isC(n) { return COASTS.indexOf(n) >= 0; }
+  function col(n) { return isC(n) ? "var(--sea)" : n === INL ? "var(--dune)" : "var(--other)"; }
+  function lab(n) { return STN[n] || n; }
+  function bold(n) { return isC(n) || n === INL ? 600 : 400; }
+
+  function grids() {
+    var C = D.coast;
+    var items = [["Aan zee", "gemiddelde van 3 kuststations", C.fail_standaard_wind.coast], ["Landinwaarts", "gemiddelde van 6 stations", C.fail_standaard_wind.inland]];
+    var box = document.getElementById("grids"); box.innerHTML = "";
+    items.forEach(function (it) {
+      var n = Math.round(it[2]), wrap = document.createElement("div"); wrap.className = "grid";
+      var s = el("svg", { viewBox: "0 0 100 100", role: "img", "aria-label": n + " van 100 lichte uren windkracht 5 of meer, " + it[0].toLowerCase() }, wrap);
+      var order = []; for (var i = 0; i < 100; i++) order.push(i);
+      var seed = n * 7 + 3; order.sort(function () { seed = (seed * 9301 + 49297) % 233280; return seed / 233280 - 0.5; });
+      var on = {}; order.slice(0, n).forEach(function (i) { on[i] = true; });
+      for (var i = 0; i < 100; i++) {
+        var c = el("circle", { cx: 5 + (i % 10) * 10, cy: 5 + Math.floor(i / 10) * 10, r: 3.6, fill: on[i] ? "var(--gust)" : "var(--hero-dot)", class: on[i] ? "dot on" : "dot" }, s);
+        if (on[i]) c.style.animationDelay = (order.indexOf(i) * 18) + "ms";
+      }
+      var big = document.createElement("div"); big.className = "big"; big.textContent = n + " / 100";
+      var who = document.createElement("div"); who.className = "who"; who.innerHTML = it[0] + "<span>" + it[1] + "</span>";
+      wrap.appendChild(big); wrap.appendChild(who); box.appendChild(wrap);
+    });
+  }
+
+  function rows(names, id, top) {
+    var W = 720, rh = 28, L = 165, H = top + names.length * rh + 6;
+    var s = svg(id, W, H);
+    names.forEach(function (n, i) { el("text", { x: L - 12, y: top + i * rh + rh / 2 + 4, "text-anchor": "end", "font-weight": bold(n) }, s, lab(n)); });
+    return { s: s, W: W, rh: rh, top: top, L: L, H: H };
+  }
+
+  function sun() {
+    var r = D.reputation["2015-2025"];
+    var names = Object.keys(r.zonuren).sort(function (a, b) { return r.zonuren[b] - r.zonuren[a]; });
+    var g = rows(names, "ch-sun", 30), s = g.s, L = g.L;
+    el("text", { x: L, y: 16, class: "m" }, s, "zonuren per jaar");
+    el("text", { x: 560, y: 16, class: "m" }, s, "grijze dagen");
+    var x0 = 1700, x1 = 2100, xs = function (v) { return L + (v - x0) / (x1 - x0) * 330; };
+    [1700, 1800, 1900, 2000, 2100].forEach(function (t) { el("line", { x1: xs(t), x2: xs(t), y1: g.top - 4, y2: g.H - 4, stroke: "var(--line)" }, s); });
+    names.forEach(function (n, i) {
+      var y = g.top + i * g.rh + g.rh / 2, v = r.zonuren[n], gr = r.grijze_dagen[n];
+      el("line", { x1: xs(x0), x2: xs(v), y1: y, y2: y, stroke: col(n), "stroke-width": 2 }, s);
+      el("circle", { cx: xs(v), cy: y, r: 6, fill: col(n) }, s);
+      el("text", { x: xs(v) + 11, y: y + 4, class: "mono" }, s, fmt(v));
+      var nb = Math.round(gr / 10);
+      for (var k = 0; k < nb; k++) el("rect", { x: 560 + k * 13, y: y - 6, width: 10, height: 12, fill: col(n), "fill-opacity": 0.85 }, s);
+      el("text", { x: 560 + nb * 13 + 6, y: y + 4, class: "mono" }, s, fmt(gr));
+    });
+  }
+
+  function rain() {
+    var d = D.coast.wet_day_station, n = D.coast.wet_night_station;
+    var names = Object.keys(d).sort(function (a, b) { return d[a] - d[b]; });
+    var g = rows(names, "ch-rain", 34), s = g.s, L = g.L;
+    var lo = 9, hi = 13.5, x = function (v) { return L + (v - lo) / (hi - lo) * 460; };
+    for (var t = lo; t <= hi; t++) { el("line", { x1: x(t), x2: x(t), y1: g.top - 4, y2: g.H - 4, stroke: "var(--line)" }, s); el("text", { x: x(t), y: 16, "text-anchor": "middle", class: "m mono" }, s, t + "%"); }
+    names.forEach(function (k, i) {
+      var y = g.top + i * g.rh + g.rh / 2;
+      el("line", { x1: x(d[k]), x2: x(n[k]), y1: y, y2: y, stroke: col(k), "stroke-width": 2, "stroke-opacity": 0.6 }, s);
+      el("circle", { cx: x(d[k]), cy: y, r: 6, fill: col(k) }, s);
+      el("circle", { cx: x(n[k]), cy: y, r: 5.5, fill: "var(--surface)", stroke: col(k), "stroke-width": 2 }, s);
+    });
+    el("circle", { cx: g.W - 110, cy: 12, r: 5, fill: "var(--muted)" }, s);
+    el("text", { x: g.W - 100, y: 16, class: "m" }, s, "dag");
+    el("circle", { cx: g.W - 60, cy: 12, r: 4.5, fill: "var(--surface)", stroke: "var(--muted)", "stroke-width": 2 }, s);
+    el("text", { x: g.W - 50, y: 16, class: "m" }, s, "nacht");
+  }
+
+  function wind() {
+    var w = D.coast.wind_station, names = Object.keys(w).sort(function (a, b) { return w[b] - w[a]; });
+    var g = rows(names, "ch-wind", 40), s = g.s, L = g.L;
+    var x = function (v) { return L + v / 8 * 460; };
+    [[0, 1.6, "Bft 0-1"], [1.6, 3.4, "Bft 2"], [3.4, 5.5, "Bft 3"], [5.5, 8, "Bft 4"]].forEach(function (b, i) {
+      el("rect", { x: x(b[0]), y: g.top - 6, width: x(b[1]) - x(b[0]), height: g.H - g.top, fill: "var(--sea)", "fill-opacity": 0.03 + i * 0.045 }, s);
+      el("text", { x: (x(b[0]) + x(b[1])) / 2, y: 22, "text-anchor": "middle", class: "m" }, s, b[2]);
+    });
+    names.forEach(function (n, i) {
+      var y = g.top + i * g.rh;
+      el("rect", { x: L, y: y + 6, width: x(w[n]) - L, height: g.rh - 14, fill: col(n) }, s);
+      el("text", { x: x(w[n]) + 8, y: y + g.rh / 2 + 3, class: "mono" }, s, dec(w[n]) + " m/s");
+    });
+  }
+
+  function annual() {
+    var a = D[S.def].annual_2015;
+    var names = Object.keys(a).sort(function (p, q) { return a[q] - a[p]; });
+    var W = 720, rh = 30, top = 8, L = 165, H = top + names.length * rh + 26;
+    var s = svg("ch-annual", W, H);
+    var max = Math.ceil(a[names[0]] / 500) * 500, x = function (v) { return L + v / max * 470; };
+    for (var t = 0; t <= max; t += 500) { el("line", { x1: x(t), x2: x(t), y1: top, y2: H - 22, stroke: "var(--line)" }, s); el("text", { x: x(t), y: H - 6, "text-anchor": "middle", class: "m mono" }, s, fmt(t)); }
+    names.forEach(function (n, i) {
+      var y = top + i * rh;
+      el("text", { x: L - 12, y: y + rh / 2 + 4, "text-anchor": "end", "font-weight": bold(n) }, s, lab(n));
+      el("rect", { x: L, y: y + 6, width: x(a[n]) - L, height: rh - 12, fill: col(n) }, s);
+      el("text", { x: x(a[n]) + 8, y: y + rh / 2 + 4, class: "mono" }, s, fmt(a[n]));
+    });
+  }
+
+  function gradient() {
+    var G = D.gradient;
+    var panels = [["Zonuren per jaar", G.zon, fmt, 1700], ["Lichte uren met windkracht 5+", G.wind, function (v) { return Math.round(v) + "%"; }, 0], ["Bruikbare uren per jaar", G.uren, fmt, 1500]];
+    var cols = ["var(--sea)", "var(--dune)", "var(--other)"], names = ["aan zee", "11 km", "landinwaarts"];
+    var W = 720, H = 250, pw = 220, gap = 30;
+    var s = svg("ch-gradient", W, H);
+    panels.forEach(function (p, j) {
+      var x0 = j * (pw + gap) + 5, max = Math.max.apply(null, p[1]) * 1.1, base = p[3];
+      el("text", { x: x0, y: 16, "font-weight": 600 }, s, p[0]);
+      var y = function (v) { return 200 - (v - base) / (max - base) * 160; };
+      el("line", { x1: x0, x2: x0 + pw, y1: 200, y2: 200, stroke: "var(--line)" }, s);
+      p[1].forEach(function (v, i) {
+        var bx = x0 + 10 + i * 70;
+        el("rect", { x: bx, y: y(v), width: 52, height: 200 - y(v), fill: cols[i] }, s);
+        el("text", { x: bx + 26, y: y(v) - 6, "text-anchor": "middle", class: "mono" }, s, p[2](v));
+        el("text", { x: bx + 26, y: 218, "text-anchor": "middle", class: "m" }, s, names[i]);
+      });
+      if (base > 0) el("text", { x: x0, y: 242, class: "m" }, s, "as begint bij " + fmt(base));
+    });
+  }
+
+  function heat() {
+    var P = D.practical[S.hd + " " + S.hp], Wn = D.practical["window2h " + S.hd + " " + S.hp];
+    var hours = []; for (var h = 5; h <= 22; h++) hours.push(h);
+    var L = 40, top = 22, cw = 31, ch = 22, W = L + hours.length * cw + 120, H = top + 12 * ch + 6;
+    var s = svg("ch-heat", W, H), base = S.hp === "Den Haag" ? "var(--sea)" : "var(--dune)";
+    hours.forEach(function (h, j) { el("text", { x: L + j * cw + cw / 2, y: 13, "text-anchor": "middle", class: "m mono" }, s, h); });
+    var wx = L + hours.length * cw + 16;
+    el("text", { x: wx, y: 13, class: "m" }, s, "2 uur achter elkaar");
+    for (var m = 1; m <= 12; m++) {
+      var y = top + (m - 1) * ch, row = P[String(m)];
+      el("text", { x: L - 8, y: y + ch / 2 + 4, "text-anchor": "end", class: "m" }, s, MON[m - 1]);
+      hours.forEach(function (h, j) {
+        var v = row[String(h)];
+        if (v === undefined) return;
+        el("rect", { x: L + j * cw + 1, y: y + 1, width: cw - 2, height: ch - 2, fill: base, "fill-opacity": Math.max(0.05, v / 90) }, s);
+        if (v >= 10) el("text", { x: L + j * cw + cw / 2, y: y + ch / 2 + 4, "text-anchor": "middle", class: "mono", "font-size": 10, fill: v > 50 ? "var(--bg)" : "var(--ink)" }, s, Math.round(v));
+      });
+      var w = Wn[String(m)];
+      el("rect", { x: wx, y: y + 5, width: w * 0.75, height: ch - 10, fill: base }, s);
+      el("text", { x: wx + w * 0.75 + 5, y: y + ch / 2 + 4, class: "mono" }, s, Math.round(w) + "%");
+    }
+  }
+
+  function table() {
+    var m = D[S.tb].monthly_2015, a = D[S.tb].annual_2015;
+    var names = Object.keys(m).sort(function (p, q) { return a[q] - a[p]; });
+    var h = "<table><thead><tr><th>Station</th>" + MON.map(function (n) { return "<th class='r'>" + n + "</th>"; }).join("") + "<th class='r'>jaar</th></tr></thead><tbody>";
+    names.forEach(function (n) { h += "<tr class='" + (isC(n) ? "k" : n === INL ? "l" : "") + "'><td>" + lab(n) + "</td>" + m[n].map(function (v) { return "<td class='r'>" + Math.round(v) + "</td>"; }).join("") + "<td class='r'>" + fmt(a[n]) + "</td></tr>"; });
+    document.getElementById("tb-monthly").innerHTML = h + "</tbody></table>";
+  }
+
+  function bind(attr, fn) {
+    document.querySelectorAll("[data-" + attr + "]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        S[attr] = b.getAttribute("data-" + attr);
+        document.querySelectorAll("[data-" + attr + "]").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        fn();
+      });
+    });
+  }
+  bind("def", annual); bind("hp", heat); bind("hd", heat); bind("tb", table);
+  grids(); sun(); rain(); wind(); annual(); gradient(); heat(); table();
+})();
+</script>
